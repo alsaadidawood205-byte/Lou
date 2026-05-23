@@ -1,0 +1,3858 @@
+local Libary = loadstring(game:HttpGet("https://raw.githubusercontent.com/Mohammed-12344/-/refs/heads/main/nasfl.lua"))()
+workspace.FallenPartsDestroyHeight = -math.huge
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Window = Libary:MakeWindow({
+    Title = "SPOOKI HUB V1.1",
+    SubTitle = "BY SPOOKI",
+    LoadText = "جاري تحميل SPOOKI HUB...",
+    Flags = "SPOOKI HUB"
+})
+
+Window:AddMinimizeButton({
+    Button = {
+        Image = 'rbxassetid://107445924794238',
+        BackgroundTransparency = 0,
+        Size = UDim2.new(0, 35, 0, 35),
+    },
+    Corner = { CornerRadius = UDim.new(0, 100) },
+})
+
+local function Notify(title, text)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title, Text = text, Duration = 3
+    })
+end
+-- ===================== 1. تبويب المعلومات =====================
+local InfoTab = Window:MakeTab({ Title = "المعلومات", Icon = "rbxassetid://15309138473" })
+
+InfoTab:AddSection({ "معلومات السكربت" })
+InfoTab:AddParagraph({ "المطور:", "مهند" })
+InfoTab:AddParagraph({ "اسم السكربت:", "SPOOKI HUB" })
+InfoTab:AddParagraph({ "أنت تستخدم:", "SPOOKI HUB" })
+InfoTab:AddParagraph({"الهاك المستخدم:", identifyexecutor and identifyexecutor() or "غير معروف"})
+
+
+InfoTab:AddSection({ "إعادة الانضمام" })
+InfoTab:AddButton({
+    Name = "إعادة الانضمام",
+    Callback = function()
+        local TeleportService = game:GetService("TeleportService")
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, Players.LocalPlayer)
+    end
+})
+
+local NameTab = Window:MakeTab({ Title = "الاسماء", Icon = "rbxassetid://10747830374" })
+NameTab:AddSection({ Name = "تلوين الاسم والبابو          ", Icon = "rbxassetid://10709782758" })
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local NameRemote = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eColo1r")
+
+local t = 0
+local rainbowSpeed = 2 
+local nameRainbow = false
+local bioRainbow = false
+local nameFast = false
+local bioFast = false
+
+local function updateRainbow(dt)
+    t += dt
+    local speed = rainbowSpeed
+    if nameFast then speed = 20 end
+    local r = math.sin(t * speed) * 0.5 + 0.5
+    local g = math.sin(t * speed + 2) * 0.5 + 0.5
+    local b = math.sin(t * speed + 4) * 0.5 + 0.5
+    local rainbow = Color3.new(r, g, b)
+
+    if nameRainbow or nameFast then
+        NameRemote:FireServer("PickingRPNameColor", rainbow)
+    end
+    if bioRainbow or bioFast then
+        NameRemote:FireServer("PickingRPBioColor", rainbow)
+    end
+end
+
+RunService.RenderStepped:Connect(function(dt)
+    updateRainbow(dt)
+end)
+NameTab:AddSlider({
+    Name = "سرعة التلوين",
+    Min = 0.1,
+    Max = 1000,
+    Default = 2,
+    Increment = 0.1,
+    Callback = function(value)
+        rainbowSpeed = value
+    end
+})
+NameTab:AddToggle({
+    Name = "تلوين الاسم",
+    Default = false,
+    Callback = function(state)
+        nameRainbow = state
+    end
+})
+NameTab:AddToggle({
+    Name = "تلوين البايو",
+    Default = false,
+    Callback = function(state)
+        bioRainbow = state
+    end
+})
+NameTab:AddSection({ Name = "زخرفة الاسم والبابو          ", Icon = "rbxassetid://10723345088" })
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Remote = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eTex1t")
+
+local selectedBio = ""
+local selectedName = ""
+
+NameTab:AddTextBox({
+    Name = "اكتب شتريد في البايو هنا",
+    Description = "",
+    PlaceholderText = "SPOOKI",
+    Callback = function(Value)
+        selectedBio = Value
+    end
+})
+
+NameTab:AddTextBox({
+    Name = "اكتب شتريد في الاسم هنا",
+    Description = "",
+    PlaceholderText = "SPOOKI",
+    Callback = function(Value)
+        selectedName = Value
+    end
+})
+
+local bioTypingLoop = false
+local bioBackLoop = false
+local nameTypingLoop = false
+local nameBackLoop = false
+
+local function AnimateLoop(remoteName, getText, reverseFlag, stateRef)
+    task.spawn(function()
+        while stateRef() do
+            local text = getText()
+            if text ~= "" then
+                local buffer = ""
+                for i = 1, #text do
+                    if not stateRef() then return end
+                    buffer = string.sub(text, 1, i)
+                    Remote:FireServer(remoteName, buffer)
+                    task.wait(0.1)
+                end
+
+                if reverseFlag then
+                    for i = #text, 1, -1 do
+                        if not stateRef() then return end
+                        buffer = string.sub(text, 1, i)
+                        Remote:FireServer(remoteName, buffer)
+                        task.wait(0.1)
+                    end
+                end
+            else
+                task.wait(0.2)
+            end
+        end
+    end)
+end
+
+NameTab:AddToggle({
+    Name = "زخرفة البايو عادي",
+    Default = false,
+    Callback = function(state)
+        bioTypingLoop = state
+        if state then
+            AnimateLoop("RolePlayBio", function() return selectedBio end, false, function() return bioTypingLoop end)
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "زخرفة البايو سريع",
+    Default = false,
+    Callback = function(state)
+        bioBackLoop = state
+        if state then
+            AnimateLoop("RolePlayBio", function() return selectedBio end, true, function() return bioBackLoop end)
+        end
+    end
+})
+
+NameTab:AddToggle({
+    Name = "زخرفة الاسم عادي",
+    Default = false,
+    Callback = function(state)
+        nameTypingLoop = state
+        if state then
+            AnimateLoop("RolePlayName", function() return selectedName end, false, function() return nameTypingLoop end)
+        end
+    end
+})
+NameTab:AddToggle({
+    Name = "زخرفة الاسم سريع",
+    Default = false,
+    Callback = function(state)
+        nameBackLoop = state
+        if state then
+            AnimateLoop("RolePlayName", function() return selectedName end, true, function() return nameBackLoop end)
+        end
+    end
+})
+NameTab:AddSection({ Name = "سبام اسماء          ", Icon = "rbxassetid://10734933966" })
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Player = Players.LocalPlayer
+
+local NameSpamActive = false 
+local SpamSpeed = 1
+local Name1, Name2, Name3, Name4, Name5 = "", "", "", "", ""
+
+NameTab:AddTextBox({Name = "الاسم 1", Default = "", TextDisappear = true, Callback = function(v) Name1 = v end})
+NameTab:AddTextBox({Name = "الاسم 2", Default = "", TextDisappear = true, Callback = function(v) Name2 = v end})
+NameTab:AddTextBox({Name = "الاسم 3", Default = "", TextDisappear = true, Callback = function(v) Name3 = v end})
+NameTab:AddTextBox({Name = "الاسم 4", Default = "", TextDisappear = true, Callback = function(v) Name4 = v end})
+NameTab:AddTextBox({Name = "الاسم 5", Default = "", TextDisappear = true, Callback = function(v) Name5 = v end})
+
+NameTab:AddSlider({
+	Name = "سرعة سبام الاسماء",
+	Min = 1,
+	Max = 150,
+	Default = 5,
+	Increment = 1,
+	Callback = function(v)
+		SpamSpeed = v
+	end
+})
+NameTab:AddToggle({
+    Name = "تفعيل سبام الاسماء",
+    Default = false,
+    Callback = function(state)
+        NameSpamActive = state
+        if NameSpamActive then
+            task.spawn(function()
+                while NameSpamActive do
+                    local names = {Name1, Name2, Name3, Name4, Name5}
+                    for _, name in ipairs(names) do
+                        if not NameSpamActive then break end
+                        if name ~= "" then
+                            ReplicatedStorage:WaitForChild("RE"):WaitForChild("1RPNam1eTex1t"):FireServer("RolePlayName", name)
+                            task.wait(1 / SpamSpeed)
+                        end
+                    end
+                end
+            end)
+        end
+    end
+})
+NameTab:AddSection({ Name = "سبام بايو          ", Icon = "rbxassetid://10734933966" })
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local BioSpamActive = false
+local Bio1, Bio2, Bio3, Bio4, Bio5 = "", "", "", "", ""
+local SpamSpeed = 1
+
+NameTab:AddTextBox({Name = "البايو 1", Default = "", TextDisappear = true, Callback = function(v) Bio1 = v end})
+NameTab:AddTextBox({Name = "البايو 2", Default = "", TextDisappear = true, Callback = function(v) Bio2 = v end})
+NameTab:AddTextBox({Name = "البايو 3", Default = "", TextDisappear = true, Callback = function(v) Bio3 = v end})
+NameTab:AddTextBox({Name = "البايو 4", Default = "", TextDisappear = true, Callback = function(v) Bio4 = v end})
+NameTab:AddTextBox({Name = "البايو 5", Default = "", TextDisappear = true, Callback = function(v) Bio5 = v end})
+
+NameTab:AddSlider({
+    Name = "سرعة سبام البايو",
+    Min = 1,
+    Max = 150,
+    Default = 5,
+    Increase = 1,
+    Callback = function(v)
+        SpamSpeed = v
+    end
+})
+NameTab:AddToggle({
+    Name = "تفعيل سبام البايو",
+    Default = false,
+    Callback = function(state)
+        BioSpamActive = state
+        if state then
+            task.spawn(function()
+                while BioSpamActive do
+                    for _, bio in ipairs({Bio1, Bio2, Bio3, Bio4, Bio5}) do
+                        if not BioSpamActive then break end
+                        if bio ~= "" then
+                            pcall(function()
+                                ReplicatedStorage:WaitForChild("RE")
+                                    :WaitForChild("1RPNam1eTex1t")
+                                    :FireServer("RolePlayBio", bio)
+                            end)
+                            task.wait(1 / SpamSpeed)
+                        end
+                    end
+                end
+            end)
+        end
+    end
+})
+
+-- تبويب الجوده (آمن 100% - ما يخرب السكربت)
+-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+pcall(function()
+    local QualityTab = Window:MakeTab({ Title = "الجوده", Icon = "rbxassetid://76144975356652" })
+
+    -- ==========================================
+    -- 1. سكربت الشيدر الأساسي (Dialog)
+    -- ==========================================
+    QualityTab:AddSection({ Name = "تحسين الجودة لك (Shaders)" })
+
+    QualityTab:AddButton({
+        Name = "تشغيل الشيدر (Shaders)",
+        Callback = function()
+            pcall(function()
+                local Dialog = Window:Dialog({
+                    Title = "ما هو هذا السكربت؟",
+                    Text = "بيحسن لك الجوده و كمان بيحطلك شيدر اصوات",
+                    Options = {
+                        {
+                            "تشغيل", function()
+                                pcall(function()
+                                    loadstring(game:HttpGet(('https://raw.githubusercontent.com/realgengar/scripts/refs/heads/main/free'), true))()
+                                    Notify("SPOOKI HUB ", "تم تشغيل الشيدر بنجاح ✅")
+                                end)
+                            end
+                        },
+                        {
+                            "إلغاء", function() end
+                        }
+                    }
+                })
+            end)
+        end
+    })
+
+    -- الدوال الأساسية
+    local Lighting = game:GetService("Lighting")
+    local function Clean()
+        pcall(function()
+            for _, v in pairs(Lighting:GetChildren()) do
+                if v:IsA("PostEffect") or v:IsA("Sky") or v:IsA("Atmosphere") then v:Destroy() end
+            end
+            Lighting.Brightness = 2
+            Lighting.ClockTime = 14
+            Lighting.FogEnd = 100000
+            Lighting.ExposureCompensation = 0
+            Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+            Lighting.GlobalShadows = true
+        end)
+    end
+    
+    local function SetMat(mat)
+        pcall(function()
+            for _, obj in pairs(workspace:GetDescendants()) do
+                if obj:IsA("BasePart") and obj.Transparency < 1 then obj.Material = mat end
+            end
+        end)
+    end
+    
+    local function FX(class, props)
+        return pcall(function()
+            local inst = Instance.new(class, Lighting)
+            for i, v in pairs(props) do inst[i] = v end
+            return inst
+        end)
+    end
+
+    -- 1. قسم الظلال والأشعة
+    QualityTab:AddSection({ Name = "☀️ تحسين الظلال والأشعة" })
+    local selShadow = nil
+    QualityTab:AddDropdown({
+        Name = "اختار التاثير",
+        Options = {"❌ إعادة تعيين الظلال", "أشعة إلهية", "شمس ذهبية", "ظلال قوية", "بدون ظلال (رفع FPS)", "توهج ناعم", "ضوء سماوي", "ظلال داكنة", "ضوء حجمي", "وميض العدسة", "أشعة الغروب", "تعريض ضوئي عالي"},
+        Default = "",
+        Callback = function(v) selShadow = v end
+    })
+    QualityTab:AddButton({
+        Name = "تشغيل التاثير",
+        Callback = function()
+            pcall(function()
+                if selShadow == "❌ إعادة تعيين الظلال" then 
+                    for _, v in pairs(Lighting:GetChildren()) do 
+                        if v:IsA("SunRaysEffect") or v:IsA("BloomEffect") then v:Destroy() end 
+                    end 
+                    Lighting.GlobalShadows = true
+                elseif selShadow == "أشعة إلهية" then 
+                    FX("SunRaysEffect", {Intensity=0.2, Spread=1})
+                elseif selShadow == "شمس ذهبية" then 
+                    FX("SunRaysEffect", {Intensity=0.15}) 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(255,230,150)})
+                elseif selShadow == "ظلال قوية" then 
+                    Lighting.GlobalShadows = true 
+                    Lighting.Brightness = 3
+                elseif selShadow == "بدون ظلال (رفع FPS)" then 
+                    Lighting.GlobalShadows = false
+                elseif selShadow == "توهج ناعم" then 
+                    FX("BloomEffect", {Intensity=1, Size=20, Threshold=0.5})
+                elseif selShadow == "ضوء سماوي" then 
+                    FX("SunRaysEffect", {Intensity=0.4}) 
+                    FX("BloomEffect", {Intensity=0.8})
+                elseif selShadow == "ظلال داكنة" then 
+                    Lighting.OutdoorAmbient = Color3.new(0,0,0)
+                elseif selShadow == "ضوء حجمي" then 
+                    FX("Atmosphere", {Density=0.3, Glare=0.5, Haze=1})
+                elseif selShadow == "وميض العدسة" then 
+                    FX("SunRaysEffect", {Intensity=0.1}) 
+                    FX("BloomEffect", {Intensity=2, Threshold=0.9})
+                elseif selShadow == "أشعة الغروب" then 
+                    Lighting.ClockTime = 17.8 
+                    FX("SunRaysEffect", {Intensity=0.25})
+                elseif selShadow == "تعريض ضوئي عالي" then 
+                    Lighting.ExposureCompensation = 1.5
+                end
+                Notify("SPOOKI", "تم تفعيل الظلال ✅")
+            end)
+        end
+    })
+
+    -- 2. قسم إضاءة RTX
+    QualityTab:AddSection({ Name = "اضاءه RTX" })
+    local selRTX = nil
+    QualityTab:AddDropdown({
+        Name = "اختار التاثير",
+        Options = {"❌ إزالة جميع التأثيرات", "RTX متقدم", "ألوان زاهية", "حلم ناعم", "صباح بارد", "الساعة الذهبية", "سينمائي 4K", "حرارة الصيف", "ظلال عميقة", "ليل مضيء", "سماء وردية", "تشبع ألوان قوي"},
+        Default = "",
+        Callback = function(v) selRTX = v end
+    })
+    QualityTab:AddButton({
+        Name = "تشغيل التاثير",
+        Callback = function()
+            pcall(function()
+                if selRTX == "❌ إزالة جميع التأثيرات" then 
+                    Clean()
+                elseif selRTX == "RTX متقدم" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Saturation=0.2, Contrast=0.2}) 
+                    FX("BloomEffect", {Intensity=0.5}) 
+                    FX("SunRaysEffect", {Intensity=0.1})
+                elseif selRTX == "ألوان زاهية" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Saturation=1.5})
+                elseif selRTX == "حلم ناعم" then 
+                    Clean() 
+                    FX("BloomEffect", {Intensity=1, Size=50})
+                elseif selRTX == "صباح بارد" then 
+                    Clean() 
+                    Lighting.ClockTime=7 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(200,230,255)})
+                elseif selRTX == "الساعة الذهبية" then 
+                    Clean() 
+                    Lighting.ClockTime=17.5 
+                    FX("ColorCorrectionEffect", {Saturation=0.5})
+                elseif selRTX == "سينمائي 4K" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Contrast=0.4, Saturation=0.1})
+                elseif selRTX == "حرارة الصيف" then 
+                    Clean() 
+                    Lighting.Brightness=4 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(255,240,200)})
+                elseif selRTX == "ظلال عميقة" then 
+                    Clean() 
+                    Lighting.GlobalShadows=true 
+                    FX("ColorCorrectionEffect", {Contrast=0.6})
+                elseif selRTX == "ليل مضيء" then 
+                    Clean() 
+                    Lighting.ClockTime=0 
+                    Lighting.Brightness=5
+                elseif selRTX == "سماء وردية" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(255,200,255)})
+                elseif selRTX == "تشبع ألوان قوي" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Saturation=3})
+                end
+                Notify("REX-M", "تم تفعيل RTX ✅")
+            end)
+        end
+    })
+
+    -- 3. قسم نهاية العالم
+    QualityTab:AddSection({ Name = "تاثيرات العالم (بركان و كدا)" })
+    local selApoc = nil
+    QualityTab:AddDropdown({
+        Name = "اختار التاثير",
+        Options = {"❌ العودة للوضع الطبيعي", "شتاء نووي", "عاصفة رملية", "ضباب سام", "Silent Hill", "نيران الجحيم", "عالم النباتات", "عالم الصدأ", "إشعاع أزرق", "سقوط الرماد", "جفاف شديد", "نهاية العالم"},
+        Default = "",
+        Callback = function(v) selApoc = v end
+    })
+    QualityTab:AddButton({
+        Name = "تشغيل التاثير",
+        Callback = function()
+            pcall(function()
+                if selApoc == "❌ العودة للوضع الطبيعي" then 
+                    Clean()
+                elseif selApoc == "شتاء نووي" then 
+                    Clean() 
+                    SetMat("Concrete") 
+                    Lighting.FogEnd=400 
+                    FX("ColorCorrectionEffect", {Saturation=-0.8})
+                elseif selApoc == "عاصفة رملية" then 
+                    Clean() 
+                    SetMat("Sand") 
+                    Lighting.FogEnd=200 
+                    Lighting.FogColor=Color3.fromRGB(180,140,80)
+                elseif selApoc == "ضباب سام" then 
+                    Clean() 
+                    Lighting.FogEnd=300 
+                    Lighting.FogColor=Color3.fromRGB(100,255,100)
+                elseif selApoc == "Silent Hill" then 
+                    Clean() 
+                    Lighting.FogEnd=150 
+                    FX("ColorCorrectionEffect", {Saturation=-1})
+                elseif selApoc == "نيران الجحيم" then 
+                    Clean() 
+                    Lighting.ClockTime=18 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(255,50,50)})
+                elseif selApoc == "عالم النباتات" then 
+                    Clean() 
+                    SetMat("Grass") 
+                    FX("ColorCorrectionEffect", {Saturation=1})
+                elseif selApoc == "عالم الصدأ" then 
+                    Clean() 
+                    SetMat("CorrodedMetal")
+                elseif selApoc == "إشعاع أزرق" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(0,255,255), Brightness=0.2})
+                elseif selApoc == "سقوط الرماد" then 
+                    Clean() 
+                    Lighting.FogEnd=500 
+                    Lighting.FogColor=Color3.fromRGB(50,50,50)
+                elseif selApoc == "جفاف شديد" then 
+                    Clean() 
+                    SetMat("Slate") 
+                    FX("ColorCorrectionEffect", {Saturation=-0.2, TintColor=Color3.fromRGB(255,220,180)})
+                elseif selApoc == "نهاية العالم" then 
+                    Clean() 
+                    Lighting.ClockTime=20 
+                    FX("ColorCorrectionEffect", {Contrast=0.8, Saturation=0.5})
+                end
+                Notify("SPOOKI  ", "تم تفعيل السيناريو ✅")
+            end)
+        end
+    })
+
+    -- 4. قسم الطقس
+    QualityTab:AddSection({ Name = "تغير الطقس" })
+    local selWeather = nil
+    QualityTab:AddDropdown({
+        Name = "اختار التاثير",
+        Options = {"❌ تصفية السماء", "مطر غزير", "عاصفة ثلجية", "عاصفة رعدية", "يوم غائم", "ضباب خفيف", "مطر منتصف الليل", "أجواء الخريف", "ازدهار الربيع", "موجة حر", "سماء الإعصار", "كسوف الشمس"},
+        Default = "",
+        Callback = function(v) selWeather = v end
+    })
+    QualityTab:AddButton({
+        Name = "تشغيل التاثير",
+        Callback = function()
+            pcall(function()
+                if selWeather == "❌ تصفية السماء" then 
+                    Clean()
+                elseif selWeather == "مطر غزير" then 
+                    Clean() 
+                    FX("BlurEffect", {Size=5}) 
+                    Lighting.FogEnd=500
+                elseif selWeather == "عاصفة ثلجية" then 
+                    Clean() 
+                    SetMat("Snow") 
+                    Lighting.FogEnd=200
+                elseif selWeather == "عاصفة رعدية" then 
+                    Clean() 
+                    Lighting.Brightness=0.3 
+                    task.spawn(function() 
+                        while task.wait(5) do 
+                            Lighting.Brightness=10 
+                            task.wait(0.1) 
+                            Lighting.Brightness=0.3 
+                        end 
+                    end)
+                elseif selWeather == "يوم غائم" then 
+                    Clean() 
+                    Lighting.Brightness=1 
+                    FX("ColorCorrectionEffect", {Contrast=0.1})
+                elseif selWeather == "ضباب خفيف" then 
+                    Clean() 
+                    Lighting.FogEnd=1000 
+                    Lighting.FogColor=Color3.fromRGB(200,200,200)
+                elseif selWeather == "مطر منتصف الليل" then 
+                    Clean() 
+                    Lighting.ClockTime=0 
+                    FX("BlurEffect", {Size=2})
+                elseif selWeather == "أجواء الخريف" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(255,150,50)})
+                elseif selWeather == "ازدهار الربيع" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Saturation=0.4, TintColor=Color3.fromRGB(255,255,200)})
+                elseif selWeather == "موجة حر" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Brightness=0.1, Contrast=0.2})
+                elseif selWeather == "سماء الإعصار" then 
+                    Clean() 
+                    Lighting.FogColor=Color3.fromRGB(70,70,80) 
+                    Lighting.FogEnd=600
+                elseif selWeather == "كسوف الشمس" then 
+                    Clean() 
+                    Lighting.ClockTime=14 
+                    Lighting.Brightness=0.1 
+                    Lighting.OutdoorAmbient=Color3.new(0,0,0)
+                end
+                Notify("SPOOKI ", "تم تغيير الطقس ✅")
+            end)
+        end
+    })
+
+    -- 5. قسم التأثيرات الكلاسيكية
+    QualityTab:AddSection({ Name = "تاثيرات جرافكس" })
+    local selClassic = nil
+    QualityTab:AddDropdown({
+        Name = "اختار التاثير",
+        Options = {"❌ إيقاف التأثيرات", "VHS 1980", "GameBoy", "Matrix", "أبيض وأسود", "ضبابية سكران", "رؤية ليلية", "مظهر 8-Bit", "ألوان معكوسة", "تحت الماء", "صورة قديمة", "ضبابية بنفسجية"},
+        Default = "",
+        Callback = function(v) selClassic = v end
+    })
+    QualityTab:AddButton({
+        Name = "تشغيل التاثير",
+        Callback = function()
+            pcall(function()
+                if selClassic == "❌ إيقاف التأثيرات" then 
+                    Clean()
+                elseif selClassic == "VHS 1980" then 
+                    Clean() 
+                    FX("BlurEffect", {Size=2}) 
+                    FX("ColorCorrectionEffect", {Contrast=0.3, Saturation=-0.2})
+                elseif selClassic == "GameBoy" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(155,188,15), Saturation=-1, Contrast=2})
+                elseif selClassic == "Matrix" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(0,255,0), Contrast=0.5})
+                elseif selClassic == "أبيض وأسود" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Saturation=-1, Contrast=0.2})
+                elseif selClassic == "ضبابية سكران" then 
+                    local b = FX("BlurEffect", {Size=0}) 
+                    task.spawn(function() 
+                        while b and b.Parent do 
+                            for i=0,10 do 
+                                if not b or not b.Parent then break end
+                                b.Size=i 
+                                task.wait(0.05) 
+                            end 
+                            for i=10,0,-1 do 
+                                if not b or not b.Parent then break end
+                                b.Size=i 
+                                task.wait(0.05) 
+                            end 
+                        end 
+                    end)
+                elseif selClassic == "رؤية ليلية" then 
+                    Clean() 
+                    Lighting.Brightness=4 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(0,255,0)})
+                elseif selClassic == "مظهر 8-Bit" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {Contrast=0.8, Saturation=0.5})
+                elseif selClassic == "ألوان معكوسة" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(0,0,0), Brightness=1})
+                elseif selClassic == "تحت الماء" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(0,100,255)}) 
+                    FX("BlurEffect", {Size=4})
+                elseif selClassic == "صورة قديمة" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(112,66,20), Saturation=-0.5})
+                elseif selClassic == "ضبابية بنفسجية" then 
+                    Clean() 
+                    FX("ColorCorrectionEffect", {TintColor=Color3.fromRGB(150,0,255), Saturation=0.5})
+                end
+                Notify("SPOOKI ", "تم تفعيل التأثير ✅")
+            end)
+        end
+    })
+end)
+ChildTab = Window:MakeTab({
+    Title = "الاطفال",
+    Icon = "rbxassetid://76144975356652"
+})
+Players = game:GetService("Players") RunService = game:GetService("RunService")
+ReplicatedStorage = game:GetService("ReplicatedStorage")
+LocalPlayer = Players.LocalPlayer
+
+getgenv().Selec7tedPlayerNOme = nil
+
+function GetPlayersList()
+list = {}
+for _, plr in ipairs(Players:GetPlayers()) do
+if plr ~= LocalPlayer then
+table.insert(list, plr.Name)
+end
+end
+if #list == 0 then
+return {"لا يوجد لاعبين"}
+end
+return list
+end
+
+ChildTab:AddSection({ Name = "احسن من حق الاول (تحديث)" })
+
+PlayerDropdown = ChildTab:AddDropdown({
+Name = "اختيار اللاعب",
+Options = GetPlayersList(),
+Default = "لا يوجد لاعبين",
+Callback = function(v)
+if v == "لا يوجد لاعبين" then
+getgenv().Selec7tedPlayerNOme = nil
+else
+getgenv().Selec7tedPlayerNOme = v
+end
+end
+})
+ChildTab:AddButton({
+Name = "تحديث اللاعبين",
+Callback = function()
+PlayerDropdown:Set(GetPlayersList())
+end
+})
+ChildTab:AddToggle({
+Name = "المراقبة",
+Default = false,
+Callback = function(state)
+ camera = workspace.CurrentCamera
+
+if state then  
+        if not getgenv().Selec7tedPlayerNOme then return end  
+
+        if getgenv().SpyConnection then  
+            getgenv().SpyConnection:Disconnect()  
+        end  
+
+        getgenv().SpyConnection = RunService.Heartbeat:Connect(function()  
+         local target = Players:FindFirstChild(getgenv().Selec7tedPlayerNOme)  
+            if target and target.Character then  
+                camera.CameraSubject =  
+                    target.Character:FindFirstChild("Humanoid")  
+                    or camera.CameraSubject  
+            end  
+        end)  
+    else  
+        if getgenv().SpyConnection then  
+            getgenv().SpyConnection:Disconnect()  
+            getgenv().SpyConnection = nil  
+        end  
+
+        camera.CameraSubject =  
+            LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid")  
+            or camera.CameraSubject  
+    end  
+end
+})
+ChildTab:AddButton({
+Name = "حذف الطفل",
+Callback = function()
+args = {
+	"DeleteFollowCharacter"
+}
+game:GetService("ReplicatedStorage"):WaitForChild("RE"):WaitForChild("1Bab1yFollo1w"):FireServer(unpack(args))
+end
+})
+ChildTab:AddToggle({
+    Name = "ارسال الطفل",
+    Default = false,
+    Callback = function(state)
+
+         pl = Players.LocalPlayer
+         selectedPlayerName = getgenv().Selec7tedPlayerNOme
+
+        if not selectedPlayerName then
+            warn("No player selected!")
+            return
+        end
+
+        if state then
+ args = {
+	"SpawnChild",
+	"BabyBoy"
+}
+game:GetService("ReplicatedStorage"):WaitForChild("RE"):WaitForChild("1Bab1yFollo1w"):FireServer(unpack(args))
+wait(0.8)
+            if not workspace:FindFirstChild(pl.Name) or not workspace[pl.Name]:FindFirstChild("FollowCharacter") then
+                 args = { "CharacterFollowSpawnPlayer", "BabyBoy" }
+                 re = ReplicatedStorage.RE:FindFirstChild("1Bab1yFollo1w")
+                if re then
+                    re:FireServer(unpack(args))
+                end
+            end
+
+            task.wait(0.2)
+
+            if workspace:FindFirstChild(pl.Name) then
+                for _, v in pairs(workspace[pl.Name]:GetChildren()) do
+                    if v:IsA("BasePart") then
+                        v.CanCollide = true
+                    end
+                end
+            end
+
+             target = selectedPlayerName
+
+            if workspace:FindFirstChild(target)
+                and workspace:FindFirstChild(pl.Name)
+                and workspace[pl.Name]:FindFirstChild("FollowCharacter") then
+                workspace[pl.Name].FollowCharacter.Parent = workspace[target]
+
+                if getgenv().RunService then
+                    getgenv().RunService:Disconnect()
+                end
+
+getgenv().RunService = RunService.Heartbeat:Connect(function()
+                     followCharacter = workspace[target]:FindFirstChild("FollowCharacter")
+                     humanoidRootPart = workspace[target]:FindFirstChild("HumanoidRootPart")
+
+                    if followCharacter
+                        and followCharacter:FindFirstChild("Torso")
+                        and followCharacter.Torso:FindFirstChild("BodyPosition")
+                        and humanoidRootPart then
+
+                        followCharacter.Torso.BodyPosition.Position =
+                            humanoidRootPart.Position - (humanoidRootPart.CFrame.LookVector * 3)
+
+                        followCharacter.Torso.BodyGyro.CFrame = humanoidRootPart.CFrame
+                    end
+                end)
+            end
+
+        else
+            if getgenv().RunService then
+                getgenv().RunService:Disconnect()
+                getgenv().RunService = nil
+            end
+
+             args = {
+                "SpawnChild",
+                "BabyBoy"
+            }
+
+             re = ReplicatedStorage:WaitForChild("RE"):WaitForChild("1Bab1yFollo1w")
+            re:FireServer(unpack(args))
+
+        end
+    end
+})
+getgenv().BangSpeed = 1
+ChildTab:AddSlider({
+    Name = "سرعة البانق",
+    MinValue = 0.1,
+    MaxValue = 2,
+    Default = getgenv().BangSpeed,
+    Increase = 0.1,
+    Callback = function(v)
+        getgenv().BangSpeed = v
+    end
+})
+function BangChild1()
+     bangActive = false
+    local connection
+    togglePosition = false
+    ChildTab:AddToggle({
+        Name = "بانق الطفل ",
+        Default = false,
+        Callback = function(Value)
+            bangActive = Value
+
+            plr = Players.LocalPlayer
+            char = plr.Character
+            if not char then return end
+
+            model = workspace:FindFirstChild(plr.Name)
+
+            if Value then
+                if not model or not model:FindFirstChild("FollowCharacter") then
+                     args = { "CharacterFollowSpawnPlayer", "BabyBoy" }
+                    re = ReplicatedStorage:FindFirstChild("RE")
+                    if re and re:FindFirstChild("1Bab1yFollo1w") then
+                        re:FindFirstChild("1Bab1yFollo1w"):FireServer(unpack(args))
+                    else
+                        return
+                    end
+                end
+
+                model = workspace:WaitForChild(plr.Name, 5)
+                if not model then return end
+
+                baby = model:WaitForChild("FollowCharacter", 5)
+                if not baby then return end
+
+                if connection then connection:Disconnect() end
+
+                connection = RunService.Heartbeat:Connect(function()
+                    if bangActive and getgenv().Selec7tedPlayerNOme then
+                        targetPlayer = Players:FindFirstChild(getgenv().Selec7tedPlayerNOme)
+                        if targetPlayer and targetPlayer.Character and targetPlayer.Character.PrimaryPart then
+                            head = targetPlayer.Character:FindFirstChild("Head")
+                            if head then
+                                offset = togglePosition and 1 or 4
+                                baby:SetPrimaryPartCFrame(
+                                    head.CFrame * CFrame.new(0, -1, offset)
+                                )
+                                togglePosition = not togglePosition
+                                task.wait(getgenv().BangSpeed)
+                            end
+                        end
+                    end
+                end)
+
+            else
+                if connection then connection:Disconnect() end
+                connection = nil
+            end
+        end
+    })
+end
+BangChild1()
+
+function FaceBang1()
+    bangActive = false
+    local connection
+    togglePosition = false
+
+    ChildTab:AddToggle({
+        Name = "بانق وجه الطفل ",
+        Default = false,
+        Callback = function(Value)
+            bangActive = Value
+
+            plr = Players.LocalPlayer
+            char = plr.Character
+            if not char then return end
+
+            model = workspace:FindFirstChild(plr.Name)
+
+            if Value then
+                if not model or not model:FindFirstChild("FollowCharacter") then
+                     args = { "CharacterFollowSpawnPlayer", "BabyBoy" }
+                     re = ReplicatedStorage:FindFirstChild("RE")
+                    if re and re:FindFirstChild("1Bab1yFollo1w") then
+                        re:FindFirstChild("1Bab1yFollo1w"):FireServer(unpack(args))
+                    else
+                        return
+                    end
+                end
+
+                model = workspace:WaitForChild(plr.Name, 5)
+                if not model then return end
+
+                 baby = model:WaitForChild("FollowCharacter", 5)
+                if not baby then return end
+
+                if connection then connection:Disconnect() end
+
+                connection = RunService.Heartbeat:Connect(function()
+                    if bangActive and getgenv().Selec7tedPlayerNOme then
+                        targetPlayer = Players:FindFirstChild(getgenv().Selec7tedPlayerNOme)
+                        if targetPlayer and targetPlayer.Character and targetPlayer.Character.PrimaryPart then
+                            head = targetPlayer.Character:FindFirstChild("Head")
+                            if head then
+                                 offset = togglePosition and 1 or 4
+                                baby:SetPrimaryPartCFrame(
+                                    head.CFrame
+                                    * CFrame.new(0, 1, -offset)
+                                    * CFrame.Angles(0, math.rad(180), 0)
+                                )
+                                togglePosition = not togglePosition
+                                task.wait(getgenv().BangSpeed)
+                            end
+                        end
+                    end
+                end)
+
+            else
+                if connection then connection:Disconnect() end
+                connection = nil
+            end
+        end
+    })
+end
+FaceBang1() 
+
+
+-- تعريف الخدمات الأساسية لضمان عمل الكود بدون أخطاء
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local PropsTab = Window:MakeTab({ Title = "الأدوات", Icon = "rbxassetid://76144975356652" })
+
+local selectedPlayer = nil
+local ORBIT_SPEED = 20
+local ORBIT_RADIUS = 5
+local ORBIT_HEIGHT = 0
+local flipAngle = 0
+local orbitScale = 1
+local angle = 0
+local connection = nil
+local folder = workspace:WaitForChild("WorkspaceCom"):WaitForChild("001_TrafficCones")
+local myPropName = "Prop" .. Players.LocalPlayer.Name
+
+-- متغيرات الميزات الجديدة
+local samlaEnabled = false
+local backBangEnabled = false
+local faceBangEnabled = false
+local verticalOrbitEnabled = false
+local verticalMode = "HeadToFoot" -- "HeadToFoot" أو "FootToHead"
+local bangConnection = nil
+local verticalConnection = nil
+
+local function getPlayers()
+    local list = {"علي نفسك"}
+    for _, p in pairs(Players:GetPlayers()) do
+        if p.Name ~= Players.LocalPlayer.Name then
+            table.insert(list, p.Name)
+        end
+    end
+    return list
+end
+
+PropsTab:AddSection({ "اختر اللاعب" })
+
+local PlayerDropdown = PropsTab:AddDropdown({
+    Name = "اللاعب",
+    Options = getPlayers(),
+    Callback = function(value)
+        selectedPlayer = value == "علي نفسك" and Players.LocalPlayer.Name or value
+        Notify("الأدوات", "تم اختيار: " .. selectedPlayer)
+    end
+})
+
+PropsTab:AddButton({ Name = "تحديث القائمة", Callback = function() PlayerDropdown:Refresh(getPlayers(), true) end })
+
+PropsTab:AddSection({ "إعدادات الدوران" })
+
+-- =============================================
+-- زر جلب PropMaker 🔧
+-- =============================================
+pcall(function()
+    local player = game.Players.LocalPlayer
+    local character = player.Character or player.CharacterAdded:Wait()
+    local backpack = player:WaitForChild("Backpack")
+    local toolName = "PropMaker"
+
+    local function requestTool()
+        pcall(function()
+            game:GetService("ReplicatedStorage"):WaitForChild("RE"):FindFirstChild("1Too1l"):InvokeServer("PickingTools", toolName)
+        end)
+    end
+
+    local function getToHand()
+        local tool = backpack:FindFirstChild(toolName) or character:FindFirstChild(toolName)
+        if not tool then
+            for _, v in pairs(game:GetDescendants()) do
+                if v.Name == toolName and v:IsA("Tool") then
+                    tool = v:Clone()
+                    tool.Parent = backpack
+                    break
+                end
+            end
+        end
+
+        if tool then
+            task.wait(0.1)
+            tool.Parent = character
+            Notify("PropMaker", " الأداة جاهزة في يدك!")
+            return true
+        end
+        return false
+    end
+
+    PropsTab:AddButton({
+        Name = "خذ الصندوق",
+        Callback = function()
+            Notify("PropMaker", "استني اجيبلك الصندوق")
+            requestTool()
+            task.wait(0.5)
+            if not getToHand() then
+                Notify("PropMaker", "جرب مرا كمان")
+            end
+        end
+    })
+end)
+
+PropsTab:AddSlider({ Name = "السرعة", Min = 1, Max = 50, Default = 20, Increment = 1, Callback = function(v) ORBIT_SPEED = v end })
+PropsTab:AddSlider({ Name = "المسافة الجانبية", Min = 0, Max = 20, Default = 5, Increment = 1, Callback = function(v) ORBIT_RADIUS = v end })
+PropsTab:AddSlider({ Name = "الارتفاع فوق", Min = 0, Max = 30, Default = 0, Increment = 1, Callback = function(v) ORBIT_HEIGHT = v end }) -- تم إصلاح الخطأ البرمجي هنا
+PropsTab:AddSlider({ Name = "النزول تحت", Min = 0, Max = 30, Default = 0, Increment = 1, Callback = function(v) ORBIT_HEIGHT = -v end })
+PropsTab:AddSlider({ Name = "تشقلب", Min = 0, Max = 360, Default = 0, Increment = 1, Callback = function(v) flipAngle = math.rad(v) end })
+PropsTab:AddSlider({ Name = "حجم الدائرة", Min = 1, Max = 10, Default = 1, Increment = 1, Callback = function(v) orbitScale = v end })
+
+PropsTab:AddSection({ "التحكم" })
+
+PropsTab:AddToggle({
+    Name = "تشغيل / إيقاف الدوران العادي",
+    Default = false,
+    Callback = function(state)
+        if state then
+            if not selectedPlayer then selectedPlayer = Players.LocalPlayer.Name end
+            if connection then connection:Disconnect() end
+            connection = RunService.Heartbeat:Connect(function(dt)
+                pcall(function()
+                    local target = Players:FindFirstChild(selectedPlayer)
+                    if not target or not target.Character then return end
+                    local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+                    if not hrp then return end
+                    local currentProps = {}
+                    for _, prop in ipairs(folder:GetChildren()) do
+                        if string.find(prop.Name, myPropName) and prop:FindFirstChild("SetCurrentCFrame") then
+                            table.insert(currentProps, prop)
+                        end
+                    end
+                    if #currentProps == 0 then return end
+                    angle = angle + (ORBIT_SPEED * dt)
+                    local playerPos = hrp.Position
+                    for i, prop in ipairs(currentProps) do
+                        local setCFrame = prop:FindFirstChild("SetCurrentCFrame")
+                        if setCFrame then
+                            local offsetAngle = angle + ((math.pi * 2 / #currentProps) * i)
+                            local newX = playerPos.X + (ORBIT_RADIUS * orbitScale * math.cos(offsetAngle))
+                            local newZ = playerPos.Z + (ORBIT_RADIUS * orbitScale * math.sin(offsetAngle))
+                            local newY = playerPos.Y + ORBIT_HEIGHT
+                            setCFrame:InvokeServer(CFrame.new(newX, newY, newZ) * CFrame.Angles(flipAngle, -offsetAngle, 0))
+                        end
+                    end
+                end)
+            end)
+            Notify("الأدوات", "تم التشغيل ")
+        else
+            if connection then connection:Disconnect() connection = nil end
+            Notify("الأدوات", "تم الإيقاف ")
+        end
+    end
+})
+
+PropsTab:AddButton({ Name = "إيقاف الكل", Callback = function() if connection then connection:Disconnect() connection = nil end if bangConnection then bangConnection:Disconnect() bangConnection = nil end if verticalConnection then verticalConnection:Disconnect() verticalConnection = nil end Notify("الأدوات", "تم إيقاف الدوران والبانج") end })
+
+-- =====================
+-- الألوان والتأثيرات
+-- =====================
+local rainbowEnabled = false
+local flashEnabled = false
+local staticEnabled = false
+local mixEnabled = false
+local rainbowSpeed = 5
+local flashSpeed = 0.08
+local mixSpeed = 0.3
+local selectedColor = Color3.fromRGB(255, 0, 0)
+local mixColor1 = Color3.fromRGB(255, 0, 0)
+local mixColor2 = Color3.fromRGB(0, 0, 0)
+local rainbowHue = 0
+local rainbowLoop = nil
+local flashLoop = nil
+local staticLoop = nil
+local mixLoop = nil
+
+local MixPresets = {
+    ["🔴 أحمر + ⚫ أسود"] = {Color3.fromRGB(255, 0, 0), Color3.fromRGB(0, 0, 0)},
+    ["🔵 أزرق + ⚪ أبيض"] = {Color3.fromRGB(0, 0, 255), Color3.fromRGB(255, 255, 255)},
+    ["🟢 أخضر + ⚫ أسود"] = {Color3.fromRGB(0, 255, 0), Color3.fromRGB(0, 0, 0)},
+    ["🟡 أصفر + ⚫ أسود"] = {Color3.fromRGB(255, 255, 0), Color3.fromRGB(0, 0, 0)},
+    ["🟣 بنفسجي + ⚪ أبيض"] = {Color3.fromRGB(128, 0, 128), Color3.fromRGB(255, 255, 255)},
+    ["🔴 أحمر + 🔵 أزرق"] = {Color3.fromRGB(255, 0, 0), Color3.fromRGB(0, 0, 255)},
+    ["🟠 برتقالي + ⚫ أسود"] = {Color3.fromRGB(255, 165, 0), Color3.fromRGB(0, 0, 0)},
+    ["🩷 وردي + ⚪ أبيض"] = {Color3.fromRGB(255, 192, 203), Color3.fromRGB(255, 255, 255)},
+    ["💙 سماوي + ⚫ أسود"] = {Color3.fromRGB(0, 255, 255), Color3.fromRGB(0, 0, 0)},
+    ["💜 فوشي + ⚫ أسود"] = {Color3.fromRGB(255, 0, 255), Color3.fromRGB(0, 0, 0)},
+    ["🤎 ذهبي + ⚫ أسود"] = {Color3.fromRGB(255, 215, 0), Color3.fromRGB(0, 0, 0)},
+}
+
+local function getAllProps()
+    local propsList = {}
+    local workspaceCom = workspace:FindFirstChild("WorkspaceCom")
+    if workspaceCom then
+        local trafficCones = workspaceCom:FindFirstChild("001_TrafficCones")
+        if trafficCones then
+            for _, prop in ipairs(trafficCones:GetChildren()) do
+                table.insert(propsList, prop)
+            end
+        end
+    end
+    return propsList
+end
+
+local function applyColorToAll(color)
+    for _, prop in ipairs(getAllProps()) do
+        local remote = prop:FindFirstChild("ChangePropColor")
+        if remote and remote:IsA("RemoteFunction") then
+            pcall(function() remote:InvokeServer(color) end)
+        end
+    end
+end
+
+local function stopAllEffects()
+    if rainbowLoop then task.cancel(rainbowLoop) rainbowLoop = nil end
+    if flashLoop then task.cancel(flashLoop) flashLoop = nil end
+    if staticLoop then task.cancel(staticLoop) staticLoop = nil end
+    if mixLoop then task.cancel(mixLoop) mixLoop = nil end
+end
+
+local function updateEffects()
+    stopAllEffects()
+    if rainbowEnabled then
+        rainbowLoop = task.spawn(function()
+            while rainbowEnabled do
+                rainbowHue = (rainbowHue + (rainbowSpeed / 100)) % 1
+                applyColorToAll(Color3.fromHSV(rainbowHue, 1, 1))
+                task.wait(0.05)
+            end
+        end)
+    elseif flashEnabled then
+        flashLoop = task.spawn(function()
+            local flashColors = {Color3.fromRGB(255,0,0), Color3.fromRGB(0,0,0), Color3.fromRGB(0,0,255), Color3.fromRGB(255,255,255), Color3.fromRGB(0,255,0), Color3.fromRGB(255,255,0)}
+            local idx = 1
+            while flashEnabled do
+                idx = (idx % #flashColors) + 1
+                applyColorToAll(flashColors[idx])
+                task.wait(flashSpeed)
+            end
+        end)
+    elseif mixEnabled then
+        mixLoop = task.spawn(function()
+            local switch = false
+            while mixEnabled do
+                applyColorToAll(switch and mixColor1 or mixColor2)
+                switch = not switch
+                task.wait(mixSpeed)
+            end
+        end)
+    elseif staticEnabled then
+        staticLoop = task.spawn(function()
+            while staticEnabled do
+                applyColorToAll(selectedColor)
+                task.wait(0.15)
+            end
+        end)
+    end
+end
+
+PropsTab:AddSection({ "تلوين الادوات" })
+
+PropsTab:AddToggle({ Name = " وضع قوس قزح (Rainbow)", Callback = function(value) rainbowEnabled = value if value then flashEnabled = false mixEnabled = false staticEnabled = false end updateEffects() end })
+PropsTab:AddSlider({ Name = " سرعة الرينبو", Min = 1, Max = 50, Default = 5, Callback = function(value) rainbowSpeed = value end })
+
+PropsTab:AddToggle({ Name = " وضع الفلاش (Flash)", Callback = function(value) flashEnabled = value if value then rainbowEnabled = false mixEnabled = false staticEnabled = false end updateEffects() end })
+PropsTab:AddSlider({ Name = " سرعة الفلاش", Min = 1, Max = 30, Default = 8, Callback = function(value) flashSpeed = value / 100 end })
+
+PropsTab:AddSection({ " دمج لونين" })
+
+local mixNames = {}
+for name in pairs(MixPresets) do table.insert(mixNames, name) end
+table.sort(mixNames)
+
+PropsTab:AddDropdown({ Name = " اختر دمج الألوان", Options = mixNames, Callback = function(selected) local colors = MixPresets[selected] if colors then mixColor1 = colors[1] mixColor2 = colors[2] if mixEnabled then updateEffects() end end end })
+PropsTab:AddSlider({ Name = " سرعة الدمج", Min = 1, Max = 20, Default = 3, Callback = function(value) mixSpeed = value / 10 if mixEnabled then updateEffects() end end })
+PropsTab:AddToggle({ Name = " تشغيل دمج الألوان", Callback = function(value) mixEnabled = value if value then rainbowEnabled = false flashEnabled = false staticEnabled = false end updateEffects() end })
+
+PropsTab:AddSection({ " لون ثابت" })
+
+local SolidColors = {
+    ["🔴 أحمر"] = Color3.fromRGB(255, 0, 0),
+    ["🔵 أزرق"] = Color3.fromRGB(0, 0, 255),
+    ["⚫ أسود"] = Color3.fromRGB(0, 0, 0),
+    ["⚪ أبيض"] = Color3.fromRGB(255, 255, 255),
+    ["🟢 أخضر"] = Color3.fromRGB(0, 255, 0),
+    ["🟡 أصفر"] = Color3.fromRGB(255, 255, 0),
+    ["🟠 برتقالي"] = Color3.fromRGB(255, 165, 0),
+    ["🟣 بنفسجي"] = Color3.fromRGB(128, 0, 128),
+    ["🩷 وردي"] = Color3.fromRGB(255, 192, 203),
+    ["🩶 رمادي"] = Color3.fromRGB(128, 128, 128),
+}
+
+local solidNames = {}
+for name in pairs(SolidColors) do table.insert(solidNames, name) end
+table.sort(solidNames)
+
+PropsTab:AddDropdown({ Name = " اختر لون ثابت", Options = solidNames, Callback = function(selected) selectedColor = SolidColors[selected] if staticEnabled then applyColorToAll(selectedColor) end end })
+PropsTab:AddToggle({ Name = " تثبيت اللون الثابت", Callback = function(value) staticEnabled = value if value then rainbowEnabled = false flashEnabled = false mixEnabled = false end updateEffects() end })
+PropsTab:AddButton({ Name = " تطبيق اللون مرة واحدة", Callback = function() applyColorToAll(selectedColor) end })
+
+-- =============================================
+-- الميزات الجديدة المطلوبة 🚀
+-- =============================================
+
+PropsTab:AddSection({ "صملة الأدوات وبانج الاستهداف" })
+
+PropsTab:AddToggle({
+    Name = "صملة بالأدوات (ثبات شديد ⚡)",
+    Default = false,
+    Callback = function(value)
+        samlaEnabled = value
+        if value then
+            Notify("الصملة", "تم تفعيل الثبات الفائق للأدوات!")
+        end
+    end
+})
+
+PropsTab:AddToggle({
+    Name = "بانج استهداف الخلف (Back Bang 🍑)",
+    Default = false,
+    Callback = function(value)
+        backBangEnabled = value
+        if value then
+            faceBangEnabled = false
+            if bangConnection then bangConnection:Disconnect() end
+            
+            local loopService = samlaEnabled and RunService.RenderStepped or RunService.Heartbeat
+            bangConnection = loopService:Connect(function()
+                pcall(function()
+                    if not selectedPlayer then selectedPlayer = Players.LocalPlayer.Name end
+                    local target = Players:FindFirstChild(selectedPlayer)
+                    if not target or not target.Character then return end
+                    local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+                    if not hrp then return end
+                    
+                    local currentProps = {}
+                    for _, prop in ipairs(folder:GetChildren()) do
+                        if string.find(prop.Name, myPropName) and prop:FindFirstChild("SetCurrentCFrame") then
+                            table.insert(currentProps, prop)
+                        end
+                    end
+                    if #currentProps == 0 then return end
+                    
+                    local backPos = hrp.CFrame * CFrame.new(0, 0, 1.5)
+                    for _, prop in ipairs(currentProps) do
+                        local setCFrame = prop:FindFirstChild("SetCurrentCFrame")
+                        if setCFrame then
+                            setCFrame:InvokeServer(backPos * CFrame.Angles(flipAngle, 0, 0))
+                        end
+                    end
+                end)
+            end)
+            Notify("بانج", "تم تشغيل استهداف الخلف!")
+        else
+            if bangConnection then bangConnection:Disconnect() bangConnection = nil end
+            Notify("بانج", "تم إيقاف الاستهداف.")
+        end
+    end
+})
+
+PropsTab:AddToggle({
+    Name = "بانج استهداف الوجه (Face Bang 👀)",
+    Default = false,
+    Callback = function(value)
+        faceBangEnabled = value
+        if value then
+            backBangEnabled = false
+            if bangConnection then bangConnection:Disconnect() end
+            
+            local loopService = samlaEnabled and RunService.RenderStepped or RunService.Heartbeat
+            bangConnection = loopService:Connect(function()
+                pcall(function()
+                    if not selectedPlayer then selectedPlayer = Players.LocalPlayer.Name end
+                    local target = Players:FindFirstChild(selectedPlayer)
+                    if not target or not target.Character then return end
+                    local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+                    if not hrp then return end
+                    
+                    local currentProps = {}
+                    for _, prop in ipairs(folder:GetChildren()) do
+                        if string.find(prop.Name, myPropName) and prop:FindFirstChild("SetCurrentCFrame") then
+                            table.insert(currentProps, prop)
+                        end
+                    end
+                    if #currentProps == 0 then return end
+                    
+                    local frontPos = hrp.CFrame * CFrame.new(0, 0, -1.5)
+                    for _, prop in ipairs(currentProps) do
+                        local setCFrame = prop:FindFirstChild("SetCurrentCFrame")
+                        if setCFrame then
+                            setCFrame:InvokeServer(frontPos * CFrame.Angles(flipAngle, math.pi, 0))
+                        end
+                    end
+                end)
+            end)
+            Notify("بانج", "تم تشغيل استهداف الوجه!")
+        else
+            if bangConnection then bangConnection:Disconnect() bangConnection = nil end
+            Notify("بانج", "تم إيقاف الاستهداف.")
+        end
+    end
+})
+
+PropsTab:AddSection({ "↕️ دوران الأدوات العمودي (رأس وقدم)" })
+
+PropsTab:AddDropdown({
+    Name = "نوع الدوران العمودي",
+    Options = {"من الرأس إلى القدم", "من القدم إلى الرأس"},
+    Callback = function(selection)
+        if selection == "من الرأس إلى القدم" then
+            verticalMode = "HeadToFoot"
+        else
+            verticalMode = "FootToHead"
+        end
+    end
+})
+
+PropsTab:AddToggle({
+    Name = "تفعيل الدوران العمودي",
+    Default = false,
+    Callback = function(state)
+        verticalOrbitEnabled = state
+        if state then
+            if connection then connection:Disconnect() connection = nil end
+            if verticalConnection then verticalConnection:Disconnect() end
+            
+            local loopService = samlaEnabled and RunService.RenderStepped or RunService.Heartbeat
+            verticalConnection = loopService:Connect(function(dt)
+                pcall(function()
+                    if not selectedPlayer then selectedPlayer = Players.LocalPlayer.Name end
+                    local target = Players:FindFirstChild(selectedPlayer)
+                    if not target or not target.Character then return end
+                    local hrp = target.Character:FindFirstChild("HumanoidRootPart")
+                    if not hrp then return end
+                    
+                    local currentProps = {}
+                    for _, prop in ipairs(folder:GetChildren()) do
+                        if string.find(prop.Name, myPropName) and prop:FindFirstChild("SetCurrentCFrame") then
+                            table.insert(currentProps, prop)
+                        end
+                    end
+                    if #currentProps == 0 then return end
+                    
+                    angle = angle + (ORBIT_SPEED * dt)
+                    local playerPos = hrp.Position
+                    
+                    for i, prop in ipairs(currentProps) do
+                        local setCFrame = prop:FindFirstChild("SetCurrentCFrame")
+                        if setCFrame then
+                            local offsetAngle = angle + ((math.pi * 2 / #currentProps) * i)
+                            
+                            local newX = playerPos.X + (ORBIT_RADIUS * orbitScale * math.cos(offsetAngle))
+                            local newZ = playerPos.Z
+                            local newY
+                            
+                            if verticalMode == "HeadToFoot" then
+                                newY = playerPos.Y + (5 * math.sin(offsetAngle))
+                            else
+                                newY = playerPos.Y - (5 * math.sin(offsetAngle))
+                            end
+                            
+                            setCFrame:InvokeServer(CFrame.new(newX, newY, newZ) * CFrame.Angles(offsetAngle, 0, flipAngle))
+                        end
+                    end
+                end)
+            end)
+            Notify("الدوران العمودي", "تم التفعيل بنجاح!")
+        else
+            if verticalConnection then verticalConnection:Disconnect() verticalConnection = nil end
+            Notify("الدوران العمودي", "تم الإيقاف.")
+        end
+    end
+})
+
+PropsTab:AddSection({ " معلومات" })
+PropsTab:AddButton({ Name = " تحديث قائمة الأدوات", Callback = function() Notify("SPOOKI HUB", "عدد الأدوات: " .. #getAllProps()) end })
+PropsTab:AddButton({ Name = " إيقاف الكل", Callback = function() rainbowEnabled = false flashEnabled = false mixEnabled = false staticEnabled = false samlaEnabled = false backBangEnabled = false faceBangEnabled = false verticalOrbitEnabled = false updateEffects() if connection then connection:Disconnect() connection = nil end if bangConnection then bangConnection:Disconnect() bangConnection = nil end if verticalConnection then verticalConnection:Disconnect() verticalConnection = nil end Notify("SPOOKI HUB", "تم إيقاف جميع المؤثرات والحركات") end })
+
+
+-- تبويب الأغاني 🎵
+-- ══════════════════════════════════════════
+local MusicTab = Window:MakeTab({ Title = "الأغاني ", Icon = "rbxassetid://76144975356652" })
+
+-- دالة الإشعارات
+local function Notify(title, text, dur)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title,
+        Text = text,
+        Duration = dur or 3
+    })
+end
+
+-- دالة تشغيل الموسيقى
+local function playMusic(soundId, skateType)
+    pcall(function()
+        local RE = ReplicatedStorage:FindFirstChild("RE")
+        if not RE then
+            Notify("خطأ", "لم يتم العثور على RE!")
+            return
+        end
+        local vehicleEvent = RE:FindFirstChild("1NoMoto1rVehicle1s")
+        if vehicleEvent then
+            vehicleEvent:FireServer(skateType or "SkateBoard")
+            task.wait(0.4)
+            vehicleEvent:FireServer("PickingScooterMusicText", tostring(soundId))
+            Notify("مشغل الأغاني", "تم تشغيل الأغنية بنجاح 🎵")
+        else
+            Notify("خطأ", "لم يتم العثور على حدث المركبة!")
+        end
+    end)
+end
+
+local currentMusicID = ""
+
+-- ========== كود يدوي ==========
+MusicTab:AddSection({ Name = "🎵 كود يدوي" })
+
+MusicTab:AddTextBox({
+    Name = "📝 أدخل ID الأغنية",
+    PlaceholderText = "ID هنا...",
+    Default = "",
+    ClearText = false,
+    Callback = function(v)
+        currentMusicID = v
+    end
+})
+
+MusicTab:AddButton({
+    Name = "▶️ تشغيل (عادي)",
+    Callback = function()
+        if currentMusicID ~= "" then 
+            playMusic(currentMusicID, "SkateBoard") 
+        else
+            Notify("تنبيه", "الرجاء إدخال ID الأغنية أولاً!")
+        end
+    end
+})
+
+MusicTab:AddButton({
+    Name = "✨ تشغيل (بريميوم)",
+    Callback = function()
+        if currentMusicID ~= "" then 
+            playMusic(currentMusicID, "Haverboard") 
+        else
+            Notify("تنبيه", "الرجاء إدخال ID الأغنية أولاً!")
+        end
+    end
+})
+
+-- ========== أغاني عشوائية ==========
+MusicTab:AddSection({ Name = "🎲 أغاني عشوائية" })
+
+local randomSongs = {
+    {"افخم فونك", "17647322226"},
+    {"فونك غضب", "115859025716354"},
+    {"فونك عالمي", "76578817848504"},
+    {"فونك ممتاز", "102402883551679"},
+    {"فونك ازعاج", "85682109892034"},
+    {"عربية نادر", "134833118817796"}
+}
+
+for _, song in ipairs(randomSongs) do
+    MusicTab:AddButton({
+        Name = "🎵 " .. song[1],
+        Callback = function()
+            playMusic(song[2])
+        end
+    })
+end
+
+-- ========== أغاني عراقية ==========
+MusicTab:AddSection({ Name = "🇮🇶 أغاني عراقية" })
+
+local iraqiSongs = {
+    {"راب عراقي 🧩", "116272643488592"},
+    {"اخذت بدنيا تعناط ودروس 🙁", "112254940188047"},
+    {"شراره 🎻", "81023003196738"},
+    {"عراقي 🔥", "116815742960163"},
+    {"عراقي حب ❤", "105956659839019"},
+    {"فنان 🎸", "130012558337510"},
+    {"فنان راب 2 🔥", "80945632184135"},
+    {"عراقي ابشرك 🔥❤", "82396938710161"},
+    {"ميت انا من فراقك ❤", "98313375960954"},
+    {"دم حزني", "99123490695024"},
+    {"الحجني يا شرطي 👾", "120675895107276"},
+    {"الف صلاه عليك يا محمد", "103786200526639"},
+    {"ريمكس عراقي 🔥", "136909019669593"},
+    {"شعر عراقي 🎼", "83309655997452"},
+    {"وش علينا من الناس", "81808954656328"},
+    {"ازعاج عراقي", "127840997774724"},
+    {"عراقي حزين 🔥", "106271890575602"},
+    {"عود عراقي 🎼", "94546035218751"},
+    {"قول الصواري نا🔥", "135009652401688"},
+    {"قررنا رحيلك", "87510423075068"},
+    {"حلوه 👍", "77951452994771"},
+    {"سبحيني بلمشائر", "80017487709494"},
+    {"غرقت بحبو", "118850051381032"},
+    {"تراني سكران 😂", "111811908070601"},
+    {"ازعاج صردع", "72369698229901"},
+    {"ما اريدك بعد تهواني", "135911328646170"}
+}
+
+for _, song in ipairs(iraqiSongs) do
+    MusicTab:AddButton({
+        Name = "🇮🇶 " .. song[1],
+        Callback = function()
+            playMusic(song[2])
+        end
+    })
+end
+
+-- ========== أغاني عربية / مصرية ==========
+MusicTab:AddSection({ Name = "🇪🇬 أغاني عربية / مصرية" })
+
+local arabicSongs = {
+    {"مصريه 🔥", "128624259208020"},
+    {"رمضان برودكشن 👾", "123555966146480"},
+    {"دمرتي حياتي", "124482316940059"},
+    {"راب", "8559374146822"},
+    {"جامده ❤", "106941936452890"},
+    {"جامده ❤2", "107471923441527"},
+    {"تصدق كرهتك", "113478978326245"},
+    {"كارزما وفد شي ينحب", "89189069089618"},
+    {"الله الله يا جمالك", "102463539890606"},
+    {"اكبر غلطه بحياتي", "127085435747898"},
+    {"اه يا حلو", "93620598835551"},
+    {"اتركيني جامده", "131870431323817"},
+    {"سيبتيني فين كلامك", "136793917774554"},
+    {"ليه جي", "92304349905750"},
+    {"فارس سكر", "115153161936086"},
+    {"هات الدكتور", "8776769631"},
+    {"اغنية بنت 🔥", "118359337959122"},
+    {"راب فكني منها", "125880160870644"},
+    {"اول مره حياتي تورد", "122957821960545"},
+    {"علي كيفك 🔥", "123487073954032"}
+}
+
+for _, song in ipairs(arabicSongs) do
+    MusicTab:AddButton({
+        Name = "🇪🇬 " .. song[1],
+        Callback = function()
+            playMusic(song[2])
+        end
+    })
+end
+
+-- ========== أغاني أجنبية ==========
+MusicTab:AddSection({ Name = "🌍 أغاني أجنبية" })
+
+local foreignSongs = {
+    {"اجنبيه 😂💔", "70782176012619"},
+    {"اجنبي حزين", "72320758533508"},
+    {"حلوه", "130721206402716"},
+    {"حلوه 2", "136869502216760"},
+    {"فونك اجنبي 🔥", "130721206402716"},
+    {"قوية 🔥", "103288558732219"},
+    {"كرسمس", "135528953872601"},
+    {"فونك", "111205815697819"},
+    {"جامده 1", "127775034804421"},
+    {"جامده 2", "135454681412242"},
+    {"جامده 3", "127491720343331"},
+    {"اغنية نم نم", "95489036869789"},
+    {"ريمكس اجنبي", "120871403922972"},
+    {"فونك GTA", "109337680029292"},
+    {"فونك خطير 🔥", "92165865063521"},
+    {"my money", "1846687233"},
+    {"فونك قوي 🔥", "138361625716987"},
+    {"ريمكس 🔥", "92959057847076"}
+}
+
+for _, song in ipairs(foreignSongs) do
+    MusicTab:AddButton({
+        Name = "🌍 " .. song[1],
+        Callback = function()
+            playMusic(song[2])
+        end
+    })
+end
+
+-- ========== أغاني ازعاج ==========
+MusicTab:AddSection({ Name = "📢 أغاني ازعاج" })
+
+local noiseSongs = {
+    {"get out", "99796748877356"},
+    {"علي البي", "105438850576001"},
+    {"مو متذكر اسمها", "97439414907139"},
+    {"ازعاج فونك", "120576436665675"}
+}
+
+for _, song in ipairs(noiseSongs) do
+    MusicTab:AddButton({
+        Name = "🔊 " .. song[1],
+        Callback = function()
+            playMusic(song[2])
+        end
+    })
+end
+CarTab = Window:MakeTab({"السيارة", "rbxassetid://76144975356652"})
+
+spammingHeadLights = false
+spammingHazardLights = false
+spammingHorn = false
+
+ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+function spamHeadLights()
+    while spammingHeadLights do
+        ReplicatedStorage.Remotes.ToggleHeadLights:InvokeServer()
+        wait(0.1)
+    end
+end
+
+function spamHazardLights()
+    while spammingHazardLights do
+        ReplicatedStorage.Remotes.ToggleHazardLights:InvokeServer()
+        wait(0.1)
+    end
+end
+function spamPlayHorn()
+    while spammingHorn do
+        ReplicatedStorage.Remotes.PlayHorn:InvokeServer()
+        wait(0.1)
+    end
+end
+
+
+CarTab:AddSection({ "السبام" })
+CarTab:AddToggle({
+    Name = "تلوين السيارة",
+    Default = false,
+    Callback = function(state)
+        isColorChanging = state
+        if isColorChanging then
+            colorChangeCoroutine = coroutine.create(changeCarColor)
+            coroutine.resume(colorChangeCoroutine)
+        end
+    end
+})
+
+CarTab:AddToggle({
+    Name = "سبام اضواء سيارة",
+    Default = false,
+    Callback = function(value)
+        spammingHeadLights = value
+        if spammingHeadLights then
+            spawn(spamHeadLights)
+        else
+            wait(0.2)
+            ReplicatedStorage.Remotes.ToggleHeadLights:InvokeServer()
+        end
+    end
+})
+
+CarTab:AddToggle({
+    Name = "سبام اشارات السيارة",
+    Default = false,
+    Callback = function(value)
+        spammingHazardLights = value
+        if spammingHazardLights then
+            spawn(spamHazardLights)
+        else
+
+            wait(0.2)
+            ReplicatedStorage.Remotes.ToggleHazardLights:InvokeServer()
+        end
+    end
+})
+
+CarTab:AddToggle({
+    Name = "سبام هورن(بوري)",
+    Default = false,
+    Callback = function(value)
+        spammingHorn = value
+        if spammingHorn then
+            spawn(spamPlayHorn)
+        else
+            ReplicatedStorage.Remotes.StopHorn:InvokeServer()
+        end
+    end
+})
+
+
+CarTab:AddSection({ "سرعة السيارة & التيربو" })
+
+local speedValue = 200
+local turboValue = 11.3
+
+function getAllCars()
+    local cars = {}
+    if workspace.Vehicles then
+        for _, vehicle in pairs(workspace.Vehicles:GetChildren()) do
+            if vehicle:FindFirstChild("Seats") and vehicle.Seats:FindFirstChild("VehicleSeat") then
+                table.insert(cars, vehicle)
+            end
+        end
+    end
+    return cars
+end
+
+function applyToAllCars(valueType, value)
+    cars = getAllCars()
+    carsModified = 0
+    
+    if #cars == 0 then
+        print(" لايوجد سيارات يا مدري مين!")
+        return
+    end
+    
+    for _, vehicle in pairs(cars) do
+        vehicleSeat = vehicle.Seats.VehicleSeat
+        print(" : " .. vehicle.Name)
+        
+        print(" VehicleSeat:")
+        for _, child in pairs(vehicleSeat:GetChildren()) do
+            print("  - " .. child.Name .. " (" .. child.ClassName .. ")")
+        end
+        
+        targetObj = vehicleSeat:FindFirstChild(valueType)
+        
+        if targetObj then
+            print(" Encontrou " .. valueType .. " (" .. targetObj.ClassName .. ")")
+            
+            if targetObj:IsA("NumberValue") then
+                targetObj.Value = value
+                carsModified = carsModified + 1
+                print(" " .. valueType .. " (NumberValue) alterado para " .. value)
+            elseif targetObj:IsA("IntValue") then
+                targetObj.Value = value
+                carsModified = carsModified + 1
+                print(" " .. valueType .. " (IntValue) alterado para " .. value)
+            elseif targetObj:IsA("StringValue") then
+                targetObj.Value = tostring(value)
+                carsModified = carsModified + 1
+                print(" " .. valueType .. " (StringValue) alterado para " .. value)
+            else
+                print(" " .. valueType .. "  " .. targetObj.ClassName)
+            
+                pcall(function()
+                    targetObj.Value = value
+                    carsModified = carsModified + 1
+                    print(" " .. valueType .. " alterado diretamente para " .. value)
+                end)
+            end
+        else
+            print(" " .. valueType .. " VehicleSeat")
+            
+            success = pcall(function()
+                if valueType == "MaxSpeed" then
+                    vehicleSeat.MaxSpeed = value
+                elseif valueType == "Turbo" then
+                    vehicleSeat.Turbo = value
+                end
+                carsModified = carsModified + 1
+                print(" " .. valueType .. " (propriedade VehicleSeat) alterado para " .. value)
+            end)
+            
+            if not success then
+                print(" Falha ao alterar " .. valueType .. " como propriedade")
+            end
+        end
+    end
+    
+    print(" : " .. carsModified)
+end
+CarTab:AddTextBox({
+    Name = "سرعة السيارة",
+    Description = "لسرعات عالية تحتاج قيمباس",
+    PlaceholderText = "200",
+    Callback = function(Value)
+        numValue = tonumber(Value)
+        if numValue then
+            speedValue = numValue
+            print(" Velocidade definida para: " .. speedValue)
+        else
+            print(" Erro:")
+        end
+    end
+})
+
+CarTab:AddTextBox({
+    Name = "رقم التيربو",
+    Description = "",
+    PlaceholderText = "11.3",
+    Callback = function(Value)
+        numValue = tonumber(Value)
+        if numValue then
+            turboValue = numValue
+            print(" Turbo definido para: " .. turboValue)
+        else
+            print(" Erro: ")
+        end
+    end
+})
+CarTab:AddButton({
+    Name = "تفعيل السرعة",
+    Description = "ماتحتاج قيم باس",
+    Callback = function()
+        print("  " .. speedValue .. " ...")
+        applyToAllCars("MaxSpeed", speedValue)
+    end
+})
+
+CarTab:AddButton({
+    Name = "تطبيق التيربو",
+    Description = "",
+    Callback = function()
+        print(" " .. turboValue .. " ...")
+        applyToAllCars("Turbo", turboValue)
+    end
+})
+
+print("")
+
+CarTab:AddSection({ "سحب السيارات & قتل السيارات" })
+Players = game:GetService("Players")
+Workspace = game:GetService("Workspace")
+LocalPlayer = Players.LocalPlayer
+Camera = Workspace.CurrentCamera
+VehiclesFolder = Workspace:WaitForChild("Vehicles")
+
+function GetCarPart(model)
+for _, p in ipairs(model:GetDescendants()) do
+if p:IsA("BasePart") then
+return p
+end
+end
+end
+
+function GetCars()
+list = {}
+for _, v in ipairs(VehiclesFolder:GetChildren()) do
+if v.Name:match("Car$") then
+table.insert(list, v.Name)
+end
+end
+return list
+end
+
+SelectedCar = nil
+SavedCameraSubject = nil
+CarDropdown = nil
+
+CarDropdown = CarTab:AddDropdown({
+Name = "اختار سيارة",
+Options = GetCars(),
+Default = {},
+MultSelect = false,
+Callback = function(v)
+SelectedCar = v
+end
+})
+
+function UpdateDropdown()
+cars = GetCars()
+if CarDropdown then
+CarDropdown:Set(cars)
+SelectedCar = nil
+CarDropdown:SetValue("")
+end
+end
+
+CarTab:AddButton({
+Name = "تحديث السيارات",
+Callback = function()
+UpdateDropdown()
+end
+})
+
+CarTab:AddToggle({
+Name = "مشاهدة السيارة (Spectate)",
+Default = false,
+Callback = function(state)
+if state then
+if not SelectedCar then return warn("اختر سيارة أولاً.") end
+car = VehiclesFolder:FindFirstChild(SelectedCar)
+if not car then return end
+part = GetCarPart(car)
+if not part then return end
+SavedCameraSubject = Camera.CameraSubject
+Camera.CameraSubject = part
+else
+if SavedCameraSubject then
+Camera.CameraSubject = SavedCameraSubject
+SavedCameraSubject = nil
+end
+end
+end
+})
+
+CarTab:AddButton({
+Name = "الانتقال إلى السيارة",
+Callback = function()
+if not SelectedCar then return warn("اختر سيارة أولاً.") end
+car = VehiclesFolder:FindFirstChild(SelectedCar)
+if not car then return end
+part = GetCarPart(car)
+if not part then return end
+char = LocalPlayer.Character
+if char and char:FindFirstChild("HumanoidRootPart") then
+char.HumanoidRootPart.CFrame = part.CFrame + Vector3.new(0, 5, 0)
+end
+end
+})
+
+methodKill = nil
+
+CarTab:AddDropdown({
+Name = "اختار طريقة فلنق",
+Options = {"باص", "كرة"},
+Default = "",
+Callback = function(v)
+methodKill = v
+end
+})
+
+CarTab:AddButton({
+Name = "فلنق السيارة",
+Callback = function()
+if not SelectedCar then return warn("اختر سيارة أولاً!") end
+car = workspace.Vehicles:FindFirstChild(SelectedCar)
+if not car then return warn("السيارة غير موجودة.") end
+if methodKill == "كرة" then
+FlingBall(car)
+elseif methodKill == "باص" then
+BusAttack(car)
+else
+warn("اختر طريقة القتل أولاً!")
+end
+end
+})
+
+function FlingBall(targetCar)
+player = Players.LocalPlayer
+character = player.Character or player.CharacterAdded:Wait()
+humanoid = character:WaitForChild("Humanoid")
+hrp = character:WaitForChild("HumanoidRootPart")
+backpack = player:WaitForChild("Backpack")
+ServerBalls = workspace.WorkspaceCom:WaitForChild("001_SoccerBalls")
+
+function GetBall()
+if not backpack:FindFirstChild("SoccerBall") then
+game:GetService("ReplicatedStorage").RE:FindFirstChild("1Too1l"):InvokeServer("PickingTools", "SoccerBall")
+end
+repeat task.wait() until backpack:FindFirstChild("SoccerBall")
+backpack.SoccerBall.Parent = character
+repeat task.wait() until ServerBalls:FindFirstChild("Soccer" .. player.Name)
+character.SoccerBall.Parent = backpack
+return ServerBalls:FindFirstChild("Soccer" .. player.Name)
+end
+
+Ball = ServerBalls:FindFirstChild("Soccer" .. player.Name) or GetBall()
+Ball.CanCollide = false
+Ball.Massless = true
+Ball.CustomPhysicalProperties = PhysicalProperties.new(0.0001, 0, 0)
+
+tpart = nil
+for _, v in ipairs(targetCar:GetDescendants()) do
+if v:IsA("BasePart") then
+tpart = v
+break
+end
+end
+if not tpart then return end
+
+bvExist = Ball:FindFirstChildWhichIsA("BodyVelocity")
+if bvExist then bvExist:Destroy() end
+
+bv = Instance.new("BodyVelocity")
+bv.Name = "FlingPower"
+bv.Velocity = Vector3.new(9e8, 9e8, 9e8)
+bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+bv.P = 9e900
+bv.Parent = Ball
+
+repeat
+Ball.CFrame = tpart.CFrame
+Ball.Orientation += Vector3.new(45, 60, 30)
+task.wait(1/6000)
+until not targetCar.Parent
+
+workspace.CurrentCamera.CameraSubject = humanoid
+end
+
+function BusAttack(targetCar)
+ReplicatedStorage = game:GetService("ReplicatedStorage")
+Players = game:GetService("Players")
+LocalPlayer = Players.LocalPlayer
+RunService = game:GetService("RunService")
+character = LocalPlayer.Character
+humanoidRootPart = character and character:FindFirstChild("HumanoidRootPart")
+if not humanoidRootPart then return end
+
+function GetBus()
+vehicles = workspace:FindFirstChild("Vehicles")
+return vehicles and vehicles:FindFirstChild(LocalPlayer.Name .. "Car")
+end
+
+bus = GetBus()
+if not bus then
+humanoidRootPart.CFrame = CFrame.new(1118.81, 75.998, -1138.61)
+task.wait(0.5)
+re = ReplicatedStorage:FindFirstChild("RE")
+if re and re:FindFirstChild("1Ca1r") then
+re["1Ca1r"]:FireServer("PickingCar", "SchoolBus")
+end
+task.wait(1)
+bus = GetBus()
+end
+if not bus then return end
+
+seat = bus:FindFirstChild("Body") and bus.Body:FindFirstChild("VehicleSeat")
+if seat and character:FindFirstChild("Humanoid") then
+repeat
+humanoidRootPart.CFrame = seat.CFrame * CFrame.new(0, 2, 0)
+task.wait(0.3)
+until character.Humanoid.Sit or not bus.Parent
+
+for _, v in pairs(bus.Body:GetChildren()) do
+if v:IsA("Seat") then
+v.CanTouch = false
+end
+end
+end
+
+function TrackCar()
+while bus and targetCar.Parent do
+tpart = nil
+for _, p in ipairs(targetCar:GetDescendants()) do
+if p:IsA("BasePart") then
+tpart = p
+break
+end
+end
+if not tpart then break end
+
+timeNow = tick() * 35
+lat = math.sin(timeNow) * 4
+fr = math.cos(timeNow) * 20
+
+bus:SetPrimaryPartCFrame(tpart.CFrame * CFrame.new(lat, 0, fr))
+RunService.RenderStepped:Wait()
+end
+end
+
+task.spawn(TrackCar)
+end
+
+ Players = game:GetService("Players")
+ TweenService = game:GetService("TweenService")
+
+ LocalPlayer = Players.LocalPlayer
+ RUN_SEAT_TEST = false
+ ORIGINAL_POS = nil
+
+CarTab:AddToggle({
+    Name = "قتل السيارة",
+    Default = false,
+    Callback = function(state)
+
+        if state then
+            if not SelectedCar then
+                warn("❌ بالاول اختارلك سيارة يا ابني!")
+                return
+            end
+
+            RUN_SEAT_TEST = true
+            ORIGINAL_POS = LocalPlayer.Character.HumanoidRootPart.CFrame
+
+            workspace.FallenPartsDestroyHeight = 0/0
+
+            task.spawn(function()
+                while RUN_SEAT_TEST do
+                     vehFolder = workspace:FindFirstChild("Vehicles")
+                    if not vehFolder then break end
+
+                     theCar =
+vehFolder:FindFirstChild(SelectedCar)
+                    if theCar and theCar:FindFirstChild("Seats") then
+                         seat = theCar.Seats:FindFirstChild("VehicleSeat")
+                        if seat then
+                        
+                            LocalPlayer.Character.HumanoidRootPart.CFrame =
+                                seat.CFrame + Vector3.new(0, 3, 0)
+                            task.wait(0.2)
+
+                            pcall(function()
+                                LocalPlayer.Character:FindFirstChildOfClass("Humanoid").Sit = true
+                            end)
+                            task.wait(0.3)
+                            LocalPlayer.Character.HumanoidRootPart.CFrame =
+                                seat.CFrame - Vector3.new(0, 150, 0)
+
+                            task.wait(0.2)
+                            pcall(function()
+                                LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                                    :ChangeState(Enum.HumanoidStateType.Jumping)
+                            end)
+
+                            task.wait(0.4)
+                        end
+                    end
+
+                    task.wait(0.1)
+                end
+            end)
+
+        else
+            RUN_SEAT_TEST = false
+
+            workspace.FallenPartsDestroyHeight = -500
+
+             HRP = LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+
+            TweenService:Create(
+                HRP,
+                TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+                {CFrame = ORIGINAL_POS}
+            ):Play()
+        end
+    end
+})
+CarTab:AddButton({
+    Name = "سحب السيارة",
+    Callback = function()
+        if not SelectedCar then
+            warn("❌ اختار سيارة يا زمال!")
+            return
+        end
+
+        vehFolder = workspace:FindFirstChild("Vehicles")
+        if not vehFolder then
+            warn("❌ حبيبي ماكو")
+            return
+        end
+
+        selectedVehicle = vehFolder:FindFirstChild(SelectedCar)
+        if not selectedVehicle then
+            warn("❌ السيارة المختارة ماكو!")
+            return
+        end
+
+        if not selectedVehicle.PrimaryPart then
+            warn("❌ سيارة اللي اختاريتها ضارط كودها")
+            return
+        end
+hrp = game.Players.LocalPlayer.Character:GetPrimaryPartCFrame()
+
+        selectedVehicle:SetPrimaryPartCFrame(hrp)
+    end
+})
+
+CarTab:AddSection({"سحب وقتل كل السيارات"})
+
+CarTab:AddButton({
+    Name = "سحب كل السيارات",
+    Callback = function()
+        for _, v in next, workspace.Vehicles:GetChildren() do
+            v:SetPrimaryPartCFrame(game.Players.LocalPlayer.Character:GetPrimaryPartCFrame())
+        end
+    end
+})
+
+CarTab:AddToggle({
+    Name = "قتل كل السيارات",
+    Default = false,
+    Callback = function(state)
+
+        if state then
+            RUN_SEAT_TEST = true
+            ORIGINAL_POS = game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame
+
+            workspace.FallenPartsDestroyHeight = 0/0
+
+            task.spawn(function()
+                while RUN_SEAT_TEST do
+
+                    for _, plr in ipairs(game:GetService("Players"):GetPlayers()) do
+                        if not RUN_SEAT_TEST then break end
+                        if plr == game.Players.LocalPlayer then continue end
+
+                         carName = plr.Name .. "Car"
+
+                         carFolder = workspace:FindFirstChild("Vehicles")
+                        if not carFolder then continue end
+
+                         car = carFolder:FindFirstChild(carName)
+                        if not car then continue end
+
+                        if not car:FindFirstChild("Seats") then continue end
+
+                         seatFolder = car.Seats
+                         seat = seatFolder:FindFirstChild("VehicleSeat")
+
+                        if seat then
+
+                            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame =
+                                seat.CFrame + Vector3.new(0, 3, 0)
+                            task.wait(0.2)
+
+                            pcall(function()
+                                game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid").Sit = true
+                            end)
+                            task.wait(0.3)
+
+                            game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame =
+                                seat.CFrame - Vector3.new(0, 150, 0)
+
+                            task.wait(0.2)
+
+                            pcall(function()
+                                game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                                    :ChangeState(Enum.HumanoidStateType.Jumping)
+                            end)
+
+                            task.wait(0.4)
+                        end
+                    end
+
+                    task.wait(0.1)
+                end
+            end)
+
+        else
+            RUN_SEAT_TEST = false
+            workspace.FallenPartsDestroyHeight = -500
+             TweenService = game:GetService("TweenService")
+             HRP = game.Players.LocalPlayer.Character:WaitForChild("HumanoidRootPart")
+
+            TweenService:Create(
+                HRP,
+                TweenInfo.new(0.35, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
+                {CFrame = ORIGINAL_POS}
+            ):Play()
+        end
+    end
+})
+CarTab:AddSection({"سكربت طيران للسيارات"})
+CarTab:AddButton({
+    Name = "طيران السيارة",
+    Callback = function()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/kllooep/Fjjzxda6/refs/heads/main/Tahakom76"))()
+    end
+})
+
+-- =============================================
+-- تاب التجسس الخاص بـ SPOOKI HUB 🕵️‍♂️
+-- =============================================
+local SpyTab = Window:MakeTab({ Title = "تجسس SPOOKI HUB", Icon = "rbxassetid://76144975356652" })
+
+local spySelectedPlayer = nil
+local chatSpyEnabled = false
+
+-- دالة جلب قائمة اللاعبين للتاب الجديد
+local function getSpyPlayersList()
+    local list = {}
+    for _, p in pairs(Players:GetPlayers()) do
+        if p.Name ~= Players.LocalPlayer.Name then
+            table.insert(list, p.Name)
+        end
+    end
+    if #list == 0 then table.insert(list, "لا يوجد لاعبين آخرين") end
+    return list
+end
+
+-- القسم الأول: اختيار الهدف
+SpyTab:AddSection({ "🎯 اختيار اللاعب المستهدف" })
+
+local SpyPlayerDropdown = SpyTab:AddDropdown({
+    Name = "اختر لاعب لمراقبته",
+    Options = getSpyPlayersList(),
+    Callback = function(value)
+        if value ~= "لا يوجد لاعبين آخرين" then
+            spySelectedPlayer = value
+            Notify("SPOOKI SPY", "تم تحديد الهدف: " .. spySelectedPlayer)
+        end
+    end
+})
+
+SpyTab:AddButton({
+    Name = "🔄 تحديث قائمة اللاعبين",
+    Callback = function()
+        SpyPlayerDropdown:Refresh(getSpyPlayersList(), true)
+        Notify("SPOOKI HUB", "تم تحديث قائمة التجسس!")
+    end
+})
+
+-- القسم الثاني: مراقبة الكاميرا
+SpyTab:AddSection({ "📹 تجسس الكاميرا والمراقبة" })
+
+SpyTab:AddToggle({
+    Name = "🎥 تشغيل الكاميرا على اللاعب",
+    Default = false,
+    Callback = function(state)
+        local camera = workspace.CurrentCamera
+        if state then
+            if not spySelectedPlayer then 
+                Notify("خطأ", "الرجاء اختيار لاعب أولاً!") 
+                return 
+            end
+            
+            local target = Players:FindFirstChild(spySelectedPlayer)
+            if target and target.Character and target.Character:FindFirstChild("Humanoid") then
+                camera.CameraSubject = target.Character.Humanoid
+                Notify("SPOOKI SPY", "أنت الآن تراقب: " .. spySelectedPlayer)
+            else
+                Notify("خطأ", "اللاعب غير موجود أو ميت!")
+            end
+        else
+            -- إعادة الكاميرا للاعبك الطبيعي
+            local localPlayer = Players.LocalPlayer
+            if localPlayer.Character and localPlayer.Character:FindFirstChild("Humanoid") then
+                camera.CameraSubject = localPlayer.Character.Humanoid
+                Notify("SPOOKI SPY", "تم إعادة الكاميرا إليك.")
+            end
+        end
+    end
+})
+
+-- القسم الثالث: تجسس الشات والرسائل
+SpyTab:AddSection({ "💬 تجسس الشات (Chat Spy)" })
+
+SpyTab:AddToggle({
+    Name = "🔓 تفعيل تجسس الرسائل الخاصة والعامة",
+    Default = false,
+    Callback = function(state)
+        chatSpyEnabled = state
+        if state then
+            Notify("SPOOKI SPY", "تم تفعيل رادار الشات بنجاح!")
+        else
+            Notify("SPOOKI SPY", "تم إيقاف رادار الشات.")
+        end
+    end
+})
+
+-- ربط رادار الشات بالـ Chat المدمج في اللعبة ليعمل في الخلفية
+for _, player in ipairs(Players:GetPlayers()) do
+    if player ~= Players.LocalPlayer then
+        player.Chatted:Connect(function(message)
+            if chatSpyEnabled then
+                -- يظهر لك التنبيه على الشاشة لمعرفة ماذا يكتب اللاعبون الآخرون بالظبط
+                Notify("رسالة من [" .. player.Name .. "]", message)
+            end
+        end)
+    end
+end
+
+-- تفعيل الربط التلقائي للاعبين الجدد الذين يدخلون السيرفر
+Players.PlayerAdded:Connect(function(player)
+    player.Chatted:Connect(function(message)
+        if chatSpyEnabled then
+            Notify("رسالة من [" .. player.Name .. "]", message)
+        end
+    end)
+end)
+
+-- القسم الرابع: فحص الحقيبة (المعدات)
+SpyTab:AddSection({ "🎒 تجسس الأدوات والمعدات" })
+
+SpyTab:AddButton({
+    Name = "🔎 فحص حقيبة اللاعب (Inventory)",
+    Callback = function()
+        if not spySelectedPlayer then 
+            Notify("خطأ", "الرجاء اختيار لاعب أولاً!") 
+            return 
+        end
+        
+        local target = Players:FindFirstChild(spySelectedPlayer)
+        if target and target:FindFirstChild("Backpack") then
+            local tools = {}
+            for _, tool in ipairs(target.Backpack:GetChildren()) do
+                if tool:IsA("Tool") then
+                    table.insert(tools, tool.Name)
+                end
+            end
+            
+            -- فحص الأداة التي في يده حالياً إن وجدت
+            if target.Character then
+                for _, tool in ipairs(target.Character:GetChildren()) do
+                    if tool:IsA("Tool") then
+                        table.insert(tools, tool.Name .. " (في يده حالياً ⚔️)")
+                    end
+                end
+            end
+            
+            if #tools > 0 then
+                local toolsList = table.concat(tools, ", ")
+                Notify("أدوات " .. spySelectedPlayer, toolsList)
+                print("==[ SPOOKI HUB SPY ]==\nأدوات اللاعب " .. spySelectedPlayer .. ":\n" .. toolsList)
+            else
+                Notify("SPOOKI SPY", "حقيبة اللاعب فارغة تماماً!")
+            end
+        else
+            Notify("خطأ", "تعذر الوصول إلى حقيبة اللاعب.")
+        end
+    end
+})
+
+-- =============================================
+-- تاب الأوامر الخاص بـ SPOOKI HUB ⚙️
+-- =============================================
+local CommandsTab = Window:MakeTab({ Title = "أوامر SPOOKI HUB", Icon = "rbxassetid://76144975356652" })
+
+-- القسم الأول: تحكم ميزات اللاعب
+CommandsTab:AddSection({ "🏃‍♂️ تحكم ميزات اللاعب" })
+
+-- سلايدر السرعة
+CommandsTab:AddSlider({
+    Name = "سرعة اللاعب (WalkSpeed)",
+    Min = 16, -- السرعة الطبيعية في روبلوكس
+    Max = 500,
+    Default = 16,
+    Increment = 1,
+    Callback = function(value)
+        pcall(function()
+            local player = game.Players.LocalPlayer
+            if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+                player.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = value
+            end
+        end)
+    end
+})
+
+-- سلايدر القفزة
+CommandsTab:AddSlider({
+    Name = "قفزة اللاعب (JumpPower)",
+    Min = 50, -- القفزة الطبيعية في روبلوكس
+    Max = 1000,
+    Default = 50,
+    Increment = 1,
+    Callback = function(value)
+        pcall(function()
+            local player = game.Players.LocalPlayer
+            if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+                local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+                humanoid.UseJumpPower = true -- التأكد من تفعيل خاصية مخصصة القفز
+                humanoid.JumpPower = value
+            end
+        end)
+    end
+})
+
+-- سلايدر الجاذبية
+CommandsTab:AddSlider({
+    Name = "جاذبية العالم (Gravity)",
+    Min = 0, -- انعدام الجاذبية تماماً
+    Max = 196.2, -- الجاذبية الطبيعية لروبلوكس
+    Default = 196.2,
+    Increment = 1,
+    Callback = function(value)
+        pcall(function()
+            workspace.Gravity = value
+        end)
+    end
+})
+
+-- =============================================
+-- مسافة فاصلة بناءً على طلبك 🛑
+-- =============================================
+CommandsTab:AddSection({ "━━━━━━━━━━━━━━━━━━━━━━━━" })
+
+-- القسم الثاني: تحكم الكاميرا والمنظور
+CommandsTab:AddSection({ "🎥 تحكم الكاميرا والمنظور الثالث" })
+
+-- سلايدر بعد الكاميرا من الخلف
+CommandsTab:AddSlider({
+    Name = "بعد الكاميرا / المنظور الثالث",
+    Min = 12, -- البعد الطبيعي
+    Max = 2000, -- يخليك تشوف الماب كامل من فوق ومن الخلف
+    Default = 12,
+    Increment = 5,
+    Callback = function(value)
+        pcall(function()
+            local player = game.Players.LocalPlayer
+            if player then
+                player.CameraMaxZoomDistance = value
+                player.CameraMinZoomDistance = 0.5 -- يسمح لك بالتقريب أيضاً لداخل الشخصية إن أردت
+            end
+        end)
+    end
+})
+
+-- زر إعادة الإعدادات الافتراضية سريعاًا
+CommandsTab:AddButton({
+    Name = "🔄 إعادة إعدادات اللاعب والكاميرا للطبيعي",
+    Callback = function()
+        pcall(function()
+            local player = game.Players.LocalPlayer
+            workspace.Gravity = 196.2
+            if player then
+                player.CameraMaxZoomDistance = 400 -- الافتراضي للعبة
+                if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
+                    local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+                    humanid.WalkSpeed = 16
+                    humanoid.JumpPower = 50
+                end
+            end
+            Notify("SPOOKI HUB", "تم إعادة جميع الأوامر للوضع الافتراضي!")
+        end)
+    end
+})
+
+-- ========================================================================
+--               SPOOKI HUB - ========== 3. تبويب المتعة ========== 🔴
+-- ========================================================================
+
+-- إنشاء تبويب المتعة باستخدام واجهتك الخاصة
+local FunTab = Window:MakeTab({ Title = "المتعة", Icon = "rbxassetid://10723407498" })
+
+-- كتابة على لوحات السيرفر
+FunTab:AddSection({ "كتابة على لوحات السيرفر" })
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+local SelectedPoster = 1
+local PosterText = ""
+local PosterData = {
+    [1] = CFrame.new(359.589081, 57.149670, 581.226135),
+    [2] = CFrame.new(-634.203247, 25.374739, 361.505646),
+    [3] = CFrame.new(-238.497910, 88.514732, -549.373962)
+}
+
+FunTab:AddDropdown({
+    Name = "اختيار رقم اللوحة",
+    Options = {"لوحة 1", "لوحة 2", "لوحة 3"},
+    Default = "لوحة 1",
+    Callback = function(Value)
+        if Value == "لوحة 1" then
+            SelectedPoster = 1
+        elseif Value == "لوحة 2" then
+            SelectedPoster = 2
+        elseif Value == "لوحة 3" then
+            SelectedPoster = 3
+        end
+    end
+})
+
+FunTab:AddTextBox({
+    Name = "اكتب هنا شتريد",
+    PlaceholderText = "SPOOKI HUB ",
+    Callback = function(Value)
+        PosterText = Value
+    end
+})
+
+FunTab:AddButton({
+    Name = "تطبيق الكتابة",
+    Callback = function()
+        if not PosterText or PosterText == "" then return end
+        local char = LocalPlayer.Character
+        if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+        local humanoidRootPart = char.HumanoidRootPart
+        local originalPos = humanoidRootPart.CFrame
+        humanoidRootPart.CFrame = PosterData[SelectedPoster]
+        task.wait(0.8)
+        local args = {
+            [1] = "ReturningCommercialWords",
+            [2] = SelectedPoster,
+            [4] = PosterText
+        }
+        local re = ReplicatedStorage:FindFirstChild("RE")
+        if re and re:FindFirstChild("1Cemeter1y") then
+            re["1Cemeter1y"]:FireServer(unpack(args))
+        end
+        task.wait(0.5)
+        humanoidRootPart.CFrame = originalPos
+    end
+})
+
+-- هالة كرة تجريبي
+FunTab:AddSection({ "هالة كرة تجريبي" })
+
+getgenv().OrbitSettings = {
+    Speed = 2,
+    Distance = 6,
+    Height = 0,
+    Fling = false
+}
+
+FunTab:AddSlider({
+    Name = "سرعة دوران الكرة",
+    Min = 1,
+    Max = 20,
+    Default = 2,
+    Callback = function(Value)
+        OrbitSettings.Speed = Value
+    end
+})
+
+FunTab:AddSlider({
+    Name = "بعد الكرة",
+    Min = 1,
+    Max = 20,
+    Default = 6,
+    Callback = function(Value)
+        OrbitSettings.Distance = Value
+    end
+})
+
+FunTab:AddSlider({
+    Name = "ارتفاع الكرة",
+    Min = -10,
+    Max = 10,
+    Default = 0,
+    Callback = function(Value)
+        OrbitSettings.Height = Value
+    end
+})
+
+FunTab:AddToggle({
+    Name = "فعل ميزة الفلنق من يقربو عليك",
+    Default = false,
+    Callback = function(state)
+        OrbitSettings.Fling = state
+    end
+})
+
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+local orbitLoop
+local orbitBallInstance
+local orbitEnabledTouch = false
+
+local function DestroyOrbit()
+    if orbitLoop then
+        orbitLoop:Disconnect()
+        orbitLoop = nil
+    end
+    if orbitBallInstance then
+        orbitBallInstance:Destroy()
+        orbitBallInstance = nil
+    end
+end
+
+local function orbitBall(targetChar, modeName)
+    if not targetChar or not targetChar:FindFirstChild("HumanoidRootPart") then return end
+    local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local backpack = LocalPlayer:WaitForChild("Backpack")
+    
+    local wsCom = Workspace:FindFirstChild("WorkspaceCom")
+    if not wsCom then return end
+    local serverBalls = wsCom:FindFirstChild("001_SoccerBalls")
+    if not serverBalls then return end
+
+    if not backpack:FindFirstChild("SoccerBall") and not character:FindFirstChild("SoccerBall") then
+        local re = ReplicatedStorage:FindFirstChild("RE")
+        if re and re:FindFirstChild("1Too1l") then
+            re["1Too1l"]:InvokeServer("PickingTools", "SoccerBall")
+        end
+    end
+    
+    repeat task.wait() until backpack:FindFirstChild("SoccerBall") or character:FindFirstChild("SoccerBall")
+    local ballTool = backpack:FindFirstChild("SoccerBall")
+    if ballTool then ballTool.Parent = character end
+    
+    repeat task.wait() until serverBalls:FindFirstChild("Soccer"..LocalPlayer.Name)
+    local orb = serverBalls:FindFirstChild("Soccer"..LocalPlayer.Name)
+    if not orb then return end
+    
+    orb.Name = modeName
+    orb.CanCollide = false
+    orb.Massless = true
+    
+    pcall(function()
+        orb.CustomPhysicalProperties = PhysicalProperties.new(0.0001, 0, 0)
+    end)
+    
+    if orb:FindFirstChild("FlingPower") then orb.FlingPower:Destroy() end
+    if OrbitSettings.Fling then
+        local bv = Instance.new("BodyVelocity")
+        bv.Name = "FlingPower"
+        bv.Velocity = Vector3.new(9e8, 9e8, 9e8)
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bv.P = 9e900
+        bv.Parent = orb
+    end
+    
+    local loop = Instance.new("BindableEvent")
+    loop.Name = modeName.."Loop"
+    loop.Parent = character
+    
+    task.spawn(function()
+        while loop.Parent and orb and orb.Parent and targetChar and targetChar.Parent do
+            local angle = tick() * OrbitSettings.Speed
+            local offset = CFrame.new(
+                math.cos(angle) * OrbitSettings.Distance,
+                OrbitSettings.Height,
+                math.sin(angle) * OrbitSettings.Distance
+            )
+            orb.CFrame = targetChar.HumanoidRootPart.CFrame * offset
+            task.wait(1/60)
+        end
+    end)
+end
+
+local function StartOrbitTouch(targetCharacter)
+    if not orbitEnabledTouch then return end
+    DestroyOrbit()
+    if not targetCharacter or not targetCharacter:FindFirstChild("HumanoidRootPart") then return end
+    
+    local wsCom = Workspace:FindFirstChild("WorkspaceCom")
+    if not wsCom then return end
+    local sBalls = wsCom:FindFirstChild("001_SoccerBalls")
+    if not sBalls then return end
+    
+    local ballTemplate = sBalls:FindFirstChild("OrbitTarget")
+    if not ballTemplate then return end
+    
+    orbitBallInstance = ballTemplate:Clone()
+    orbitBallInstance.Name = "OrbitTargetLoop"
+    orbitBallInstance.Parent = Workspace
+    
+    local angle = 0
+    orbitLoop = game:GetService("RunService").Heartbeat:Connect(function(dt)
+        angle = angle + OrbitSettings.Speed * dt
+        local root = targetCharacter:FindFirstChild("HumanoidRootPart")
+        if root and orbitBallInstance then
+            orbitBallInstance.Position = root.Position + Vector3.new(math.cos(angle)*OrbitSettings.Distance, OrbitSettings.Height, math.sin(angle)*OrbitSettings.Distance)
+        end
+    end)
+end
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if orbitEnabledTouch and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+        local touchPos = input.Position
+        local camera = Workspace.CurrentCamera
+        local ray = camera:ScreenPointToRay(touchPos.X, touchPos.Y)
+        local hitPart = Workspace:FindPartOnRayWithIgnoreList(ray, {LocalPlayer.Character})
+        if hitPart and hitPart.Parent then
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                    if hitPart:IsDescendantOf(player.Character) then
+                        StartOrbitTouch(player.Character)
+                        break
+                    end
+                end
+            end
+        end
+    end
+end)
+
+FunTab:AddToggle({
+    Name = "تفعيل هالة الكرة دون فلنق",
+    Default = false,
+    Callback = function(state)
+        local char = LocalPlayer.Character
+        local loop = char and char:FindFirstChild("OrbitBallLoop")
+        if state then
+            orbitBall(char, "OrbitBall")
+        elseif loop then
+            loop:Destroy()
+            pcall(function()
+                local orb = Workspace.WorkspaceCom["001_SoccerBalls"]:FindFirstChild("OrbitBall")
+                if orb then orb:Destroy() end
+            end)
+        end
+    end
+})
+
+FunTab:AddToggle({
+    Name = "المس اي لاعب لتفعيل هالة الكرة عليه",
+    Default = false,
+    Callback = function(state)
+        orbitEnabledTouch = state
+        if not state then
+            DestroyOrbit()
+        end
+    end
+})
+
+-- كشف اللاعبين
+FunTab:AddSection({ Name = "كشف اللاعبين" })
+
+local ToggleESP = false
+local ESPFolder = Workspace:FindFirstChild("BloodESP") or Instance.new("Folder", Workspace)
+ESPFolder.Name = "BloodESP"
+
+local function GetAccountAgeString(player)
+    local days = player.AccountAge
+    if days >= 365 then
+        return math.floor(days / 365) .. " سنة"
+    else
+        return days .. " يوم"
+    end
+end
+
+local function CreateBillboard(player)
+    if not player.Character or not player.Character:FindFirstChild("Head") then return end
+
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "ESPTag"
+    billboard.AlwaysOnTop = true
+    billboard.Size = UDim2.new(0, 200, 0, 50)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.Adornee = player.Character.Head
+    billboard.Parent = ESPFolder
+
+    local nameLabel = Instance.new("TextLabel")
+    nameLabel.Size = UDim2.new(1, 0, 0.33, 0)
+    nameLabel.BackgroundTransparency = 1
+    nameLabel.Text = player.Name
+    nameLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+    nameLabel.TextStrokeColor3 = Color3.fromRGB(139, 0, 0)
+    nameLabel.TextStrokeTransparency = 0
+    nameLabel.Font = Enum.Font.GothamBold
+    nameLabel.TextScaled = true
+    nameLabel.Parent = billboard
+
+    local ageLabel = Instance.new("TextLabel")
+    ageLabel.Size = UDim2.new(1, 0, 0.33, 0)
+    ageLabel.Position = UDim2.new(0, 0, 0.33, 0)
+    ageLabel.BackgroundTransparency = 1
+    ageLabel.Text = "عمر: " .. GetAccountAgeString(player)
+    ageLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+    ageLabel.TextStrokeColor3 = Color3.fromRGB(139, 0, 0)
+    ageLabel.TextStrokeTransparency = 0
+    ageLabel.Font = Enum.Font.Gotham
+    ageLabel.TextScaled = true
+    ageLabel.Parent = billboard
+
+    local distLabel = Instance.new("TextLabel")
+    distLabel.Size = UDim2.new(1, 0, 0.33, 0)
+    distLabel.Position = UDim2.new(0, 0, 0.66, 0)
+    distLabel.BackgroundTransparency = 1
+    distLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+    distLabel.TextStrokeColor3 = Color3.fromRGB(139, 0, 0)
+    distLabel.TextStrokeTransparency = 0
+    distLabel.Font = Enum.Font.Gotham
+    distLabel.TextScaled = true
+    distLabel.Parent = billboard
+
+    task.spawn(function()
+        while billboard.Parent and ToggleESP and player.Character and player.Character:FindFirstChild("Head") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head") do
+            local distance = (LocalPlayer.Character.Head.Position - player.Character.Head.Position).Magnitude
+            distLabel.Text = "البعد: " .. math.floor(distance) .. "m"
+
+            local glow = 0.5 + 0.5 * math.sin(tick() * 5)
+            nameLabel.TextTransparency = glow * 0.5
+            ageLabel.TextTransparency = glow * 0.5
+            distLabel.TextTransparency = glow * 0.5
+            nameLabel.TextStrokeTransparency = glow * 0.2
+            
+            task.wait(0.05)
+        end
+        billboard:Destroy()
+    end)
+end
+
+local function EnableESP()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            CreateBillboard(player)
+        end
+    end
+end
+
+local function DisableESP()
+    for _, tag in ipairs(ESPFolder:GetChildren()) do
+        tag:Destroy()
+    end
+end
+
+FunTab:AddToggle({
+    Name = "كشف اللاعبين",
+    Default = false,
+    Callback = function(state)
+        ToggleESP = state
+        if state then
+            EnableESP()
+        else
+            DisableESP()
+        end
+    end
+})
+
+-- V2 كشف (هيت بوكس)
+local ToggleHitbox = false
+local HitboxFolder = Workspace:FindFirstChild("BloodHitboxESP") or Instance.new("Folder", Workspace)
+HitboxFolder.Name = "BloodHitboxESP"
+
+local function CreateHitbox(character)
+    if not character or not character:FindFirstChild("HumanoidRootPart") then return end
+
+    local box = Instance.new("SelectionBox")
+    box.Name = "HitboxESP"
+    box.Adornee = character
+    box.LineThickness = 0.15
+    box.Color3 = Color3.fromRGB(255, 0, 0)
+    box.SurfaceColor3 = Color3.fromRGB(255, 0, 0)
+    box.SurfaceTransparency = 0.7
+    box.Parent = HitboxFolder
+
+    task.spawn(function()
+        while box.Parent and ToggleHitbox and character.Parent do
+            local pulse = 0.4 + 0.4 * math.sin(tick() * 8)
+            box.SurfaceTransparency = pulse
+            box.LineTransparency = pulse * 0.5
+            task.wait(0.03)
+        end
+        box:Destroy()
+    end)
+end
+
+local function EnableHitbox()
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            CreateHitbox(player.Character)
+        end
+    end
+end
+
+local function DisableHitbox()
+    for _, v in ipairs(HitboxFolder:GetChildren()) do
+        v:Destroy()
+    end
+end
+
+FunTab:AddToggle({
+    Name = "V2 كشف ",
+    Default = false,
+    Callback = function(state)
+        ToggleHitbox = state
+        if state then
+            EnableHitbox()
+        else
+            DisableHitbox()
+        end
+    end
+})
+
+-- سبام قوارب في البداية
+FunTab:AddSection({ Name = "سبام قوارب في البداية" })
+
+local BoatSpamActive = false
+FunTab:AddToggle({
+    Name = "سبام قوارب في البداية",
+    Default = false,
+    Callback = function(state)
+        BoatSpamActive = state
+        if state then
+            local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+            local RootPart = Character:WaitForChild("HumanoidRootPart")
+            local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+            
+            local wsCom = Workspace:FindFirstChild("WorkspaceCom")
+            local molestado1 = wsCom and wsCom:FindFirstChild("001_CanoeCloneButton") and wsCom["001_CanoeCloneButton"]:FindFirstChild("Button")
+
+            if not molestado1 then return end
+
+            task.spawn(function()
+                while BoatSpamActive do
+                    task.wait()
+                    RootPart.CFrame = molestado1.CFrame
+                    task.wait(0.1)
+                    if molestado1:FindFirstChild("ClickDetector") then
+                        fireclickdetector(molestado1.ClickDetector)
+                    end
+                    task.wait(0.5)
+
+                    local storage = wsCom:FindFirstChild("001_CanoeStorage")
+                    local molestado2 = storage and storage:FindFirstChild("Canoe")
+                    if molestado2 and molestado2:FindFirstChild("VehicleSeat") then
+                        repeat
+                            RootPart.CFrame = molestado2.VehicleSeat.CFrame + Vector3.new(0, math.random(-1, 1), 0)
+                            task.wait()
+                        until Humanoid.Sit or not BoatSpamActive
+
+                        task.wait(0.2)
+                        RootPart.CFrame = CFrame.new(math.random(-40, 40), 4.549, math.random(-40, 40))
+                        task.wait(0.2)
+                        Humanoid.Sit = false
+                        molestado2.Name = "CanoeMolestaHavens"
+                    end
+                end
+            end)
+        end
+    end
+})
+
+-- سبام قنابل
+FunTab:AddSection({ Name = "سبام قنابل" })
+
+local VirtualInputManager = game:GetService("VirtualInputManager")
+local BombFolderObj = nil
+pcall(function()
+    BombFolderObj = Workspace.WorkspaceCom["001_CriminalWeapons"].GiveTools
+end)
+local ExplodeRemote = nil
+pcall(function()
+    ExplodeRemote = ReplicatedStorage.RE["1Blo1wBomb1sServe1r"]
+end)
+
+local BombAmount = 5 
+
+FunTab:AddDropdown({
+    Name = "عدد القنابل",
+    Default = "5",
+    Options = {"5","10","15","20","25","30","35","40","45","50"},
+    Callback = function(value)
+        BombAmount = tonumber(value) or 5
+    end
+})
+
+FunTab:AddButton({
+    Name = "بدا سبام",
+    Callback = function()
+        local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+        local Humanoid = Character:WaitForChild("Humanoid")
+        local RootPart = Character:WaitForChild("HumanoidRootPart")
+        local origin = RootPart.CFrame
+
+        local function getBombCount()
+            local cnt = 0
+            if LocalPlayer:FindFirstChild("Backpack") then
+                for _, t in ipairs(LocalPlayer.Backpack:GetChildren()) do
+                    if t:IsA("Tool") and t.Name:lower():find("bomb") then
+                        cnt = cnt + 1
+                    end
+                end
+            end
+            if LocalPlayer.Character then
+                for _, t in ipairs(LocalPlayer.Character:GetChildren()) do
+                    if t:IsA("Tool") and t.Name:lower():find("bomb") then
+                        cnt = cnt + 1
+                    end
+                end
+            end
+            return cnt
+        end
+
+        local function collectBombs(target)
+            local collected = 0
+            local BombRef = BombFolderObj and BombFolderObj:FindFirstChild("Bomb")
+            local attempts = 0
+            while collected < target and attempts < 400 do
+                attempts = attempts + 1
+                if not BombRef then
+                    for _, d in ipairs(Workspace:GetDescendants()) do
+                        if d:IsA("BasePart") and d.Name:lower():find("bomb") then
+                            BombRef = d
+                            break
+                        end
+                    end
+                end
+
+                if BombRef and RootPart then
+                    pcall(function()
+                        RootPart.CFrame = BombRef.CFrame + Vector3.new(0, 2, 0)
+                        if BombRef:FindFirstChild("ClickDetector") then
+                            fireclickdetector(BombRef.ClickDetector)
+                        end
+                        VirtualInputManager:SendMouseButtonEvent(500, 500, 0, true, game, 0)
+                        task.wait(0.01)
+                        VirtualInputManager:SendMouseButtonEvent(500, 500, 0, false, game, 0)
+                    end)
+                end
+
+                task.wait(0.08)
+                collected = getBombCount()
+            end
+            return collected
+        end
+
+        local function throwBombs()
+            local thrown = 0
+            local tools = {}
+            if LocalPlayer:FindFirstChild("Backpack") then
+                for _, t in ipairs(LocalPlayer.Backpack:GetChildren()) do
+                    if t:IsA("Tool") and t.Name:lower():find("bomb") then
+                        table.insert(tools, t)
+                    end
+                end
+            end
+            if LocalPlayer.Character then
+                for _, t in ipairs(LocalPlayer.Character:GetChildren()) do
+                    if t:IsA("Tool") and t.Name:lower():find("bomb") then
+                        table.insert(tools, t)
+                    end
+                end
+            end
+
+            for _, tool in ipairs(tools) do
+                pcall(function()
+                    if tool.Parent ~= LocalPlayer.Character then
+                        Humanoid:EquipTool(tool)
+                        task.wait(0.06)
+                    end
+                    if type(tool.Activate) == "function" then
+                        tool:Activate()
+                    end
+                    for i = 1, 2 do
+                        VirtualInputManager:SendMouseButtonEvent(500, 500, 0, true, game, 0)
+                        task.wait(0.01)
+                        VirtualInputManager:SendMouseButtonEvent(500, 500, 0, false, game, 0)
+                    end
+                    task.wait(0.12)
+                    thrown = thrown + 1
+                end)
+            end
+            return thrown
+        end
+
+        task.spawn(function()
+            local collected = collectBombs(BombAmount)
+
+            pcall(function() RootPart.CFrame = origin end)
+            task.wait(0.12)
+
+            local thrown = throwBombs()
+
+            if ExplodeRemote then
+                local safetyLimit = math.max(40, (collected + 10)) 
+                local spamCount = 0
+                while getBombCount() > 0 and spamCount < safetyLimit do
+                    pcall(function()
+                        ExplodeRemote:FireServer("Bomb" .. LocalPlayer.Name)
+                    end)
+                    spamCount = spamCount + 1
+                    task.wait(0.09)
+                end
+                
+                pcall(function()
+                    ExplodeRemote:FireServer("Bomb" .. LocalPlayer.Name)
+                end)
+            end
+        end)
+    end
+})
+
+FunTab:AddButton({
+    Name = "حذف كل القنابل",
+    Callback = function()
+        local args = {
+            [1] = "ClearAllTools"
+        }
+        local re = ReplicatedStorage:FindFirstChild("RE")
+        if re and re:FindFirstChild("1HandleTools") then
+            re["1HandleTools"]:FireServer(unpack(args))
+        end
+    end
+})
+-- ========================================================================
+--               SPOOKI HUB - ========== 4. تبويب نسخ سكنات ========== 🔴
+-- ========================================================================
+
+local SkinCopyTab = Window:MakeTab({ Title = "نسخ سكنات", Icon = "rbxassetid://10734952036" })
+
+-- القسم الأول v1
+SkinCopyTab:AddSection({ Name = " v1 نسخ سكنات", Icon = "rbxassetid://10734952036" })
+
+local PlayersService = game:GetService("Players")
+local ReplicatedStorageService = game:GetService("ReplicatedStorage")
+local LocalPlayerService = PlayersService.LocalPlayer
+local lastValidTarget = nil
+local copyType = "بروكهافن"
+local TargetPlayer = nil
+
+local function WearItem(id)
+    pcall(function()
+        ReplicatedStorageService.Remotes.Wear:InvokeServer(tonumber(id))
+    end)
+end
+
+local function ResetBlock()
+    local args = {
+        [1] = {0, 0, 0, 0, 0, 0},
+        [2] = "AllBlocky"
+    }
+    pcall(function()
+        ReplicatedStorageService.Remotes.ChangeCharacterBody:InvokeServer(unpack(args))
+    end)
+end
+
+local function ApplySkinToneFromUserId(userId)
+    pcall(function()
+        local info = PlayersService:GetCharacterAppearanceInfoAsync(userId)
+        if info.bodyColors then
+            local headColor = info.bodyColors.HeadColor
+            if headColor then
+                ReplicatedStorageService.Remotes.ChangeBodyColor:FireServer(tostring(headColor))
+            end
+        end
+    end)
+end
+
+local function CopyClothing(desc)
+    local items = {desc.Shirt, desc.Pants, desc.GraphicTShirt, desc.Face}
+    for _, id in ipairs(items) do
+        if tonumber(id) and id ~= 0 then
+            WearItem(id)
+            task.wait(0.12)
+        end
+    end
+end
+
+local function CopyAccessories(desc)
+    pcall(function()
+        for _, v in ipairs(desc:GetAccessories(true)) do
+            if v.AssetId then
+                WearItem(v.AssetId)
+                task.wait(0.12)
+            end
+        end
+    end)
+end
+
+local function CopyBodyParts(desc, source)
+    local args = {
+        [1] = {
+            tonumber(desc.Torso),
+            tonumber(desc.RightArm),
+            tonumber(desc.LeftArm),
+            tonumber(desc.RightLeg),
+            tonumber(desc.LeftLeg),
+            tonumber(desc.Head)
+        },
+        [2] = source or "LOC4THub"
+    }
+    pcall(function()
+        ReplicatedStorageService.Remotes.ChangeCharacterBody:InvokeServer(unpack(args))
+    end)
+end
+
+local function CopyAnimations(desc)
+    local anims = {
+        desc.IdleAnimation,
+        desc.WalkAnimation,
+        desc.RunAnimation,
+        desc.JumpAnimation,
+        desc.FallAnimation,
+        desc.SwimAnimation
+    }
+    for _, animId in ipairs(anims) do
+        if tonumber(animId) and animId ~= 0 then
+            WearItem(animId)
+            task.wait(0.12)
+        end
+    end
+end
+
+local function CopyBrookhaven(targetPlayer)
+    local humanoid = targetPlayer.Character and targetPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return end
+    local desc = humanoid:GetAppliedDescription()
+    
+    local bodyColors = targetPlayer.Character:FindFirstChild("BodyColors") or targetPlayer.Character:FindFirstChild("Body Colors")
+    if bodyColors then
+        local headColor = bodyColors.HeadColor
+        if headColor then
+            ReplicatedStorageService.Remotes.ChangeBodyColor:FireServer(tostring(headColor))
+        end
+    end
+    
+    pcall(function()
+        local localHumanoid = LocalPlayerService.Character and LocalPlayerService.Character:FindFirstChildOfClass("Humanoid")
+        if localHumanoid then
+            CopyAccessories(localHumanoid:GetAppliedDescription())
+        end
+        ResetBlock()
+        task.wait(0.1)
+        CopyAccessories(desc)
+        task.wait(0.1)
+        CopyBodyParts(desc, "LOC4THub")
+        CopyClothing(desc)
+        CopyAnimations(desc)
+    end)
+end
+
+local function CopyOriginalAvatar(userId)
+    pcall(function()
+        local desc = PlayersService:GetHumanoidDescriptionFromUserId(userId)
+        local localHumanoid = LocalPlayerService.Character and LocalPlayerService.Character:FindFirstChildOfClass("Humanoid")
+        if localHumanoid then
+            CopyAccessories(localHumanoid:GetAppliedDescription())
+        end
+        ResetBlock()
+        task.wait(0.1)
+        CopyAccessories(desc)
+        task.wait(0.1)
+        CopyBodyParts(desc, "LOC4THub")
+        CopyClothing(desc)
+        CopyAnimations(desc)
+        ApplySkinToneFromUserId(userId)
+    end)
+end
+
+local function findPlayerByName(partialName)
+    if not partialName or partialName == "" then return nil end
+    partialName = partialName:lower()
+    local foundPlayers = {}
+    for _, player in ipairs(PlayersService:GetPlayers()) do
+        if player ~= LocalPlayerService and player.Name:lower():find(partialName, 1, true) then
+            table.insert(foundPlayers, player)
+        end
+    end
+    table.sort(foundPlayers, function(a, b)
+        local aStart = a.Name:lower():sub(1, #partialName) == partialName
+        local bStart = b.Name:lower():sub(1, #partialName) == partialName
+        if aStart and not bStart then return true end
+        if not aStart and bStart then return false end
+        return #a.Name < #b.Name
+    end)
+    return foundPlayers[1]
+end
+
+SkinCopyTab:AddTextBox({
+    Name = "اسم اللاعب",
+    Default = "",
+    Callback = function(text)
+        if text == "" then
+            if lastValidTarget then
+                text = lastValidTarget
+            else
+                return
+            end
+        end
+        local targetPlayer = findPlayerByName(text)
+        if targetPlayer then
+            TargetPlayer = targetPlayer
+            lastValidTarget = targetPlayer.Name
+        end
+    end
+})
+
+SkinCopyTab:AddDropdown({
+    Name = "طريقة النسخ",
+    Options = {"بروكهافن", "سكن لاساسي"},
+    Callback = function(option)
+        copyType = option
+    end
+})
+
+SkinCopyTab:AddButton({
+    Name = "نسخ",
+    Callback = function()
+        if not TargetPlayer then return end
+        if copyType == "بروكهافن" then
+            CopyBrookhaven(TargetPlayer)
+        else
+            CopyOriginalAvatar(TargetPlayer.UserId)
+        end
+    end
+})
+
+-- القسم الثاني v2
+SkinCopyTab:AddSection({ Name = " v2 نسخ سكنات", Icon = "rbxassetid://10734952036" })
+
+local Remotes = ReplicatedStorageService:WaitForChild("Remotes")
+local SelectedTarget = nil
+
+local function GetPlayerNames()
+    local PlayerNames = {}
+    for _, player in ipairs(PlayersService:GetPlayers()) do
+        table.insert(PlayerNames, player.Name)
+    end
+    return PlayerNames
+end
+
+local DropdownV2 = SkinCopyTab:AddDropdown({
+    Name = "اختيار لاعب",
+    Options = GetPlayerNames(),
+    Default = SelectedTarget,
+    Callback = function(Value)
+        SelectedTarget = Value
+    end
+})
+
+local function UpdateDropdownV2()
+    DropdownV2:Refresh(GetPlayerNames(), true)
+end
+
+PlayersService.PlayerAdded:Connect(UpdateDropdownV2)
+PlayersService.PlayerRemoving:Connect(UpdateDropdownV2)
+
+SkinCopyTab:AddButton({
+    Name = "نسخ",
+    Callback = function()
+        if not SelectedTarget then return end
+        local LP = PlayersService.LocalPlayer
+        local LChar = LP.Character
+        local TPlayer = PlayersService:FindFirstChild(SelectedTarget)
+        if TPlayer and TPlayer.Character then
+            local LHumanoid = LChar and LChar:FindFirstChildOfClass("Humanoid")
+            local THumanoid = TPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if LHumanoid and THumanoid then
+                local LDesc = LHumanoid:GetAppliedDescription()
+                
+                -- إزالة ملابس اللاعب الحالية أولاً لتجنب التداخل
+                for _, acc in ipairs(LDesc:GetAccessories(true)) do
+                    if acc.AssetId and tonumber(acc.AssetId) then
+                        Remotes.Wear:InvokeServer(tonumber(acc.AssetId))
+                        task.wait(0.15)
+                    end
+                end
+                if tonumber(LDesc.Shirt) then
+                    Remotes.Wear:InvokeServer(tonumber(LDesc.Shirt))
+                    task.wait(0.15)
+                end
+                if tonumber(LDesc.Pants) then
+                    Remotes.Wear:InvokeServer(tonumber(LDesc.Pants))
+                    task.wait(0.15)
+                end
+                if tonumber(LDesc.Face) then
+                    Remotes.Wear:InvokeServer(tonumber(LDesc.Face))
+                    task.wait(0.15)
+                end
+                
+                -- جلب بيانات سكن الهدف المستهدف وثم نسخها
+                local PDesc = THumanoid:GetAppliedDescription()
+                local argsBody = {
+                    [1] = {
+                        [1] = tonumber(PDesc.Torso),
+                        [2] = tonumber(PDesc.RightArm),
+                        [3] = tonumber(PDesc.LeftArm),
+                        [4] = tonumber(PDesc.RightLeg),
+                        [5] = tonumber(PDesc.LeftLeg),
+                        [6] = tonumber(PDesc.Head)
+                    },
+                    [2] = "LOC4THub"
+                }
+                Remotes.ChangeCharacterBody:InvokeServer(unpack(argsBody))
+                task.wait(0.4)
+                
+                if tonumber(PDesc.Shirt) then
+                    Remotes.Wear:InvokeServer(tonumber(PDesc.Shirt))
+                    task.wait(0.2)
+                end
+                if tonumber(PDesc.Pants) then
+                    Remotes.Wear:InvokeServer(tonumber(PDesc.Pants))
+                    task.wait(0.2)
+                end
+                if tonumber(PDesc.Face) then
+                    Remotes.Wear:InvokeServer(tonumber(PDesc.Face))
+                    task.wait(0.2)
+                end
+                for _, v in ipairs(PDesc:GetAccessories(true)) do
+                    if v.AssetId and tonumber(v.AssetId) then
+                        Remotes.Wear:InvokeServer(tonumber(v.AssetId))
+                        task.wait(0.2)
+                    end
+                end
+                
+                local SkinColor = TPlayer.Character:FindFirstChild("Body Colors") or TPlayer.Character:FindFirstChild("BodyColors")
+                if SkinColor then
+                    Remotes.ChangeBodyColor:FireServer(tostring(SkinColor.HeadColor))
+                    task.wait(0.2)
+                end
+                if tonumber(PDesc.IdleAnimation) then
+                    Remotes.Wear:InvokeServer(tonumber(PDesc.IdleAnimation))
+                    task.wait(0.2)
+                end
+                
+                local Bag = TPlayer:FindFirstChild("PlayersBag")
+                if Bag then
+                    if Bag:FindFirstChild("RPName") and Bag.RPName.Value ~= "" then
+                        Remotes.RPNameText:FireServer("RolePlayName", Bag.RPName.Value)
+                        task.wait(0.2)
+                    end
+                    if Bag:FindFirstChild("RPBio") and Bag.RPBio.Value ~= "" then
+                        Remotes.RPNameText:FireServer("RolePlayBio", Bag.RPBio.Value)
+                        task.wait(0.2)
+                    end
+                    if Bag:FindFirstChild("RPNameColor") then
+                        Remotes.RPNameColor:FireServer("PickingRPNameColor", Bag.RPNameColor.Value)
+                        task.wait(0.2)
+                    end
+                    if Bag:FindFirstChild("RPBioColor") then
+                        Remotes.RPNameColor:FireServer("PickingRPBioColor", Bag.RPBioColor.Value)
+                        task.wait(0.2)
+                    end
+                end
+            end
+        end
+    end
+})
+
+-- ========================================================================
+--               SPOOKI HUB - ========== 6. تبويب التلوين ========== 🔴
+-- ========================================================================
+
+-- إنشاء التبويب المتوافق مع واجهتك
+local RbgTab = Window:MakeTab({ Title = "التلوين", Icon = "rbxassetid://10734910187" })
+
+-- تعريف الخدمات الأساسية لضمان عمل التبويب بشكل مستقر وتلقائي
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- القسم الأول: تلوين الأدوات
+RbgTab:AddSection({ Name = "تلوين الادوات          ", Icon = "rbxassetid://10734950309" })
+
+local player = Players.LocalPlayer
+local re = ReplicatedStorage:WaitForChild("RE")
+local running = false
+local ToolName = "BabyRattle"
+local rgbSpeed = 3 -- السرعة الافتراضية المشتركة
+
+local Tools = {
+    ["حق الطلاء"] = "PaintRoller",
+    ["حمرة"] = "Lipstick",
+    ["قوس حق الاسهم"] = "Bow",
+    ["راديو الاغاني"] = "Boombox",
+    ["تارموس"] = "Thermos",
+    ["دونات"] = "Donut",
+    ["مشط حق الاحصنة"] = "HorseBrush",
+    ["عصي"] = "GlowingBatons",
+    ["مكبر صوت"] = "Megaphone",
+    ["شمعة"] = "Candle",
+    ["مشعل"] = "GuardTorch",
+    ["لعبة الاطفال"] = "BabyRattle"
+}
+
+local function equipTool(name)
+    local char = player.Character or player.CharacterAdded:Wait()
+    local hum = char:WaitForChild("Humanoid")
+    local tool = player.Backpack:FindFirstChild(name)
+    if not tool then
+        tool = player.Backpack:WaitForChild(name, 2)
+    end
+    if tool then
+        tool.Parent = char
+        hum:EquipTool(tool)
+    end
+    return tool
+end
+
+local function hsv(t)
+    return Color3.fromHSV(t % 1, 1, 1)
+end
+
+RbgTab:AddDropdown({
+    Name = "اختيار الاداة",
+    Default = "لعبة الاطفال",
+    Options = {"حق الطلاء","حمرة","قوس حق الاسهم","راديو الاغاني","تارموس","دونات","مشط حق الاحصنة","عصي","مكبر صوت","شمعة","مشعل","لعبة الاطفال"},
+    Callback = function(value)
+        ToolName = Tools[value]
+    end
+})
+
+RbgTab:AddToggle({
+    Name = "تلوين الاداة",
+    Default = false,
+    Callback = function(state)
+        running = state
+        if not state then return end
+
+        task.spawn(function()
+            pcall(function()
+                re:WaitForChild("1Clea1rTool1s"):FireServer("ClearAllTools")
+                task.wait(0.2)
+                re:WaitForChild("1Too1l"):InvokeServer("PickingTools", ToolName)
+            end)
+            task.wait(0.3)
+
+            local tool = equipTool(ToolName)
+            if not tool then return end
+
+            local setColor = player.PlayerGui
+                :WaitForChild("ToolGui", 3)
+                :WaitForChild("ToolSettings", 3)
+                :WaitForChild("Settings", 3)
+                :WaitForChild("PropsColor", 3)
+                :WaitForChild("SetColor", 3)
+
+            if not setColor then return end
+
+            local hue = 0
+            local current = hsv(0)
+            local conn
+            
+            conn = RunService.RenderStepped:Connect(function(dt)
+                if not running then
+                    conn:Disconnect()
+                    return
+                end
+                -- تعديل السرعة ديناميكياً بناءً على السلايدر الخاص بالواجهة
+                hue = hue + dt * (rgbSpeed * 0.1)
+                local target = hsv(hue)
+                current = current:Lerp(target, dt * 5)
+                pcall(function()
+                    setColor:FireServer(current)
+                end)
+            end)
+        end)
+    end
+})
+
+-- القسم الثاني: تلوين الشعر
+RbgTab:AddSection({ Name = "تلوين الشعر          ", Icon = "rbxassetid://10734939942" })
+
+local hairColors = {
+    Color3.new(1, 1, 0), Color3.new(0, 0, 1), Color3.new(1, 0, 1), Color3.new(1, 1, 1),
+    Color3.new(0, 1, 0), Color3.new(0.5, 0, 1), Color3.new(1, 0.647, 0), Color3.new(0, 1, 1)
+}
+local isHairActive = false
+
+local function changeHairColor()
+    local i = 1
+    task.spawn(function()
+        while isHairActive do
+            if not isHairActive then break end
+            local args = { [1] = "ChangeHairColor2", [2] = hairColors[i] }
+            pcall(function()
+                re:WaitForChild("1Max1y"):FireServer(unpack(args))
+            end)
+            -- سرعة التحديث تعتمد مباشرة على السلايدر
+            task.wait(math.max(0.05, 0.4 / rgbSpeed))
+            i = i % #hairColors + 1
+        end
+    end)
+end
+
+RbgTab:AddToggle({
+    Name = "تلوين الشعر",
+    Default = false,
+    Callback = function(state)
+        isHairActive = state
+        if isHairActive then
+            changeHairColor()
+        end
+    end
+})
+
+-- القسم الثالث: تلوين الجسم
+RbgTab:AddSection({ Name = "تلوين الجسم          ", Icon = "rbxassetid://10709782758" })
+
+local RemotesBody = ReplicatedStorage:WaitForChild("Remotes")
+local ChangeBodyColor = RemotesBody:WaitForChild("ChangeBodyColor")
+
+local bodyColors = {
+    "Pastel brown", "Pastel yellow", "Pastel blue", "Pastel green", "Pastel pink",
+    "Really red", "Bright orange", "Bright blue", "Bright violet", "Bright green",
+    "Bright yellow", "White", "Black", "Dark stone grey", "Medium stone grey",
+    "Light stone grey", "Bright red", "Bright yellowish green", "Bright bluish green",
+    "Bright purple", "Bright pink", "Reddish brown", "Earth green", "Sand red",
+    "Sand blue", "Sand green", "Dark green", "Navy blue", "Toothpaste", "Cyan",
+    "Hot pink", "Crimson", "Royal purple", "Neon orange", "Neon green", "Neon pink",
+    "Neon blue", "Gold", "Bright gold", "New Yeller", "Dark orange", "Deep blue",
+    "Maroon", "Bright maroon"
+}
+
+local rainbowBodyEnabled = false
+
+RbgTab:AddToggle({
+    Name = "تلوين الجسم ",
+    Default = false,
+    Callback = function(v)
+        rainbowBodyEnabled = v
+        if v then
+            task.spawn(function()
+                while rainbowBodyEnabled do
+                    for _, color in ipairs(bodyColors) do
+                        if not rainbowBodyEnabled then break end
+                        pcall(function()
+                            ChangeBodyColor:FireServer(color)
+                        end)
+                        -- يعتمد الانتظار على سرعة السلايدر المختار داخل السكربت
+                        task.wait(math.max(0.08, 0.6 / rgbSpeed))
+                    end
+                end
+            end)
+        end
+    end
+})
+
+-- التحكم المشترك في السرعة (Slider المعدل لواجهتك)
+RbgTab:AddSection({ Name = "إعدادات السرعة المشتركة", Icon = "rbxassetid://10734950309" })
+
+RbgTab:AddSlider({
+    Name = "سرعة التلوين",
+    Min = 1,
+    Max = 5,
+    Increase = 1, -- متوافق مع خيارات الزيادة الخاصة بـ Redz Library
+    Default = 3,
+    Callback = function(Value)
+        rgbSpeed = Value
+    end
+})
+
+-- دالة الألوان القزحية لبقية الإضافات
+local function getRainbowColor(speedMultiplier)
+    local speed = speedMultiplier or rgbSpeed
+    local h = (tick() * (speed / 2) % 1)
+    return Color3.fromHSV(h, 1, 1)
+end
+
+local function fireServer(eventName, args)
+    local event = ReplicatedStorage:FindFirstChild("RE")
+    if event and event:FindFirstChild(eventName) then
+        pcall(function()
+            event[eventName]:FireServer(unpack(args))
+        end)
+    end
+end
+
+-- القسم الأخير: تلوين السكوتر أو الدراجة
+local bikeRainbowActive = false
+
+RbgTab:AddToggle({
+    Name = "تلوين سكوتر مال الاغاني او الدراجة",
+    Default = false,
+    Callback = function(Value)
+        bikeRainbowActive = Value
+        if Value then
+            task.spawn(function()
+                while bikeRainbowActive do
+                    fireServer("1Player1sCa1r", {
+                        "NoMotorColor",
+                        getRainbowColor(rgbSpeed)
+                    })
+                    task.wait(0.08)
+                end
+            end)
+        end
+    end
+})
+
+local function SetStaticFlorexProfile()
+    task.spawn(function()
+        local Players = game:GetService("Players")
+        local ReplicatedStorage = game:GetService("ReplicatedStorage")
+        local LocalPlayer = Players.LocalPlayer
+        
+        local RE = ReplicatedStorage:WaitForChild("RE", 10)
+        if not RE then return end
+        
+        -- الأوامر المباشرة (الريموتات)
+        local nameColorRE = RE:FindFirstChild("1RPNam1eColo1r")
+        local bioColorRE = RE:FindFirstChild("1RPBio1Colo1r")
+        local nameTextRE = RE:FindFirstChild("1RPNam1eTex1t")
+        
+        local topName = "SPOOKI HUB V1.1 /التحديث قريب ان شاء الله "
+        local bioText = "welcome " .. LocalPlayer.DisplayName
+        
+        -- تعيين النصوص أولاً لمرة واحدة
+        if nameTextRE then
+            pcall(function()
+                nameTextRE:FireServer("RolePlayName", topName)
+                task.wait(0.1)
+                nameTextRE:FireServer("RolePlayBio", bioText)
+            end)
+        end
+        
+        local speed = 1 -- يمكنك التحكم في سرعة التدرج من هنا
+        
+        -- حلقة التكرار لجعل الألوان تتدرج بين الأبيض والأسود ذهاباً وإياباً
+        while true do
+            pcall(function()
+                -- استخدام دالة الجيب (sine) للحصول على تدرج سلس ذهاباً وإياباً بين 0 و 1
+                local t = (math.sin(tick() * speed) + 1) / 2
+                
+                -- دالة الـ Lerp للانتقال بسلاسة بين الأسود والأبيض
+                local blackColor = Color3.fromRGB(0, 0, 0)
+                local whiteColor = Color3.fromRGB(255, 255, 255)
+                local currentColor = blackColor:Lerp(whiteColor, t)
+                
+                -- إرسال اللون للـ ريموتات
+                if nameColorRE then
+                    nameColorRE:FireServer("PickingRPNameColor", currentColor)
+                end
+                
+                if bioColorRE then
+                    bioColorRE:FireServer("PickingRPBioColor", currentColor)
+                elseif nameColorRE then
+                    nameColorRE:FireServer("PickingRPBioColor", currentColor)
+                end
+            end)
+            
+            task.wait(0.1) -- وقت الانتظار لمنع الـ Lag وحماية السيرفر
+        end
+    end)
+end
+
+-- تشغيل الدالة تلقائياً عند استدعاء السكربت
+SetStaticFlorexProfile()
