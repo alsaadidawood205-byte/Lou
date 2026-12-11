@@ -1,0 +1,213 @@
+--=============================================
+-- BLUE LIGHT THEME + BACKGROUND + BORDER + RESIZE
+-- الصق هذا الكود في آخر السكربت الأصلي
+--=============================================
+;(function()
+    local IMAGE_ID = "rbxassetid://81698882476612"
+    local rgb = Color3.fromRGB
+
+    local function key(c)
+        return math.floor(c.R * 255 + 0.5) .. "," .. math.floor(c.G * 255 + 0.5) .. "," .. math.floor(c.B * 255 + 0.5)
+    end
+
+    -- اللون القديم = اللون الأزرق الجديد
+    local map = {
+        ["15,15,20"] = rgb(225, 240, 255),
+        ["20,20,25"] = rgb(235, 245, 255),
+        ["25,25,35"] = rgb(210, 232, 255),
+        ["30,30,80"] = rgb(70, 140, 230),
+        ["20,20,40"] = rgb(150, 190, 240),
+        ["20,50,20"] = rgb(150, 190, 240),
+        ["30,80,30"] = rgb(40, 110, 220),
+        ["40,40,80"] = rgb(60, 130, 230),
+        ["40,100,160"] = rgb(30, 115, 220),
+        ["50,50,70"] = rgb(110, 165, 235),
+        ["210,210,235"] = rgb(130, 205, 255),
+        ["230,230,250"] = rgb(0, 130, 255),
+        ["0,0,0"] = rgb(20, 90, 200),
+    }
+
+    local BLUE = rgb(40, 140, 255)
+    local NAVY = rgb(10, 45, 100)
+    local WHITE = rgb(255, 255, 255)
+    local GOLD = rgb(255, 215, 0)
+
+    local mainStroke = mF:FindFirstChildOfClass("UIStroke")
+
+    local function backColor(o)
+        while o and o:IsA("GuiObject") do
+            if o.BackgroundTransparency < 0.9 then
+                return map[key(o.BackgroundColor3)] or o.BackgroundColor3
+            end
+            o = o.Parent
+        end
+        return rgb(225, 240, 255)
+    end
+
+    local function fixText(o)
+        if not (o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox")) then return end
+        if key(o.TextColor3) == key(GOLD) then
+            o.TextStrokeColor3 = NAVY
+            o.TextStrokeTransparency = 0.3
+            return
+        end
+        o.TextStrokeTransparency = 1
+        local c = backColor(o)
+        local light = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) > 0.6
+        o.TextColor3 = light and NAVY or WHITE
+    end
+
+    local function style(o)
+        if o:IsA("UIStroke") then
+            if o ~= mainStroke then o.Color = BLUE end
+            return
+        end
+        if not o:IsA("GuiObject") then return end
+
+        local function fixBack()
+            local new = map[key(o.BackgroundColor3)]
+            if new then o.BackgroundColor3 = new end
+        end
+        fixBack()
+
+        o:GetPropertyChangedSignal("BackgroundColor3"):Connect(function()
+            fixBack()
+            fixText(o)
+        end)
+
+        if o:IsA("ScrollingFrame") then o.ScrollBarImageColor3 = BLUE end
+        if o:IsA("TextBox") then o.PlaceholderColor3 = rgb(80, 115, 170) end
+
+        -- شفافية خفيفة للبطاقات حتى تظهر الصورة
+        if o:IsA("Frame") and (o.Parent == cSFm or o.Parent == sSFm) then
+            o.BackgroundTransparency = 0.3
+        end
+
+        if o:IsA("TextLabel") or o:IsA("TextButton") or o:IsA("TextBox") then
+            fixText(o)
+            o:GetPropertyChangedSignal("TextColor3"):Connect(function() fixText(o) end)
+        end
+    end
+
+    ---------------- صورة الخلفية ----------------
+    mG.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+    local bgImg = Instance.new("ImageLabel")
+    bgImg.Name = "Background"
+    bgImg.Size = UDim2.new(1, 0, 1, 0)
+    bgImg.BackgroundTransparency = 1
+    bgImg.Image = IMAGE_ID
+    bgImg.ImageTransparency = 0.5 -- صورة فاتحة حتى تظهر الواجهة بوضوح
+    bgImg.ImageColor3 = rgb(235, 245, 255)
+    bgImg.ScaleType = Enum.ScaleType.Stretch -- نفس مقاس الواجهة بدون قص أو تكبير زائد
+    bgImg.ZIndex = 0
+    bgImg.Parent = mF
+    mkCr(bgImg, 14) -- حواف منحنية
+
+    ---------------- توهج أزرق حول الواجهة ----------------
+    local glow = Instance.new("ImageLabel")
+    glow.Name = "Glow"
+    glow.AnchorPoint = Vector2.new(0.5, 0.5)
+    glow.Position = UDim2.new(0.5, 0, 0.5, 0)
+    glow.Size = UDim2.new(1, 70, 1, 70)
+    glow.BackgroundTransparency = 1
+    glow.Image = "rbxassetid://5028857084"
+    glow.ScaleType = Enum.ScaleType.Slice
+    glow.SliceCenter = Rect.new(24, 24, 276, 276)
+    glow.ImageColor3 = rgb(0, 140, 255)
+    glow.ImageTransparency = 0.35
+    glow.ZIndex = -1
+    glow.Parent = mF
+
+    ---------------- الصورة الدوّارة في الزاوية العلوية اليسرى ----------------
+    local badge = Instance.new("ImageLabel")
+    badge.Name = "CornerBadge"
+    badge.AnchorPoint = Vector2.new(0.5, 0.5)
+    badge.Position = UDim2.new(0, 0, 0, 0) -- مركزها على الزاوية: نصفها خارج ونصفها داخل
+    badge.Size = UDim2.new(0, 64, 0, 64)
+    badge.BackgroundTransparency = 1
+    badge.Image = IMAGE_ID
+    badge.ScaleType = Enum.ScaleType.Crop
+    badge.ZIndex = 45
+    badge.Parent = mF
+    mkCr(badge, 32)
+    local badgeStroke = Instance.new("UIStroke")
+    badgeStroke.Color = rgb(0, 140, 255)
+    badgeStroke.Thickness = 2.5
+    badgeStroke.Parent = badge
+
+    RS.RenderStepped:Connect(function(dt)
+        badge.Rotation = (badge.Rotation + dt * 60) % 360
+        glow.ImageTransparency = 0.45 + math.sin(os.clock() * 2) * 0.12
+    end)
+
+    ---------------- تطبيق الألوان ----------------
+    mF.BackgroundTransparency = 0
+    style(mF)
+    for _, o in ipairs(mG:GetDescendants()) do style(o) end
+    for _, o in ipairs(tG:GetDescendants()) do style(o) end
+    mG.DescendantAdded:Connect(style)
+
+    ---------------- إطار أزرق يدور ----------------
+    mainStroke.Color = WHITE
+    mainStroke.Thickness = 3.5
+
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, rgb(0, 60, 200)),
+        ColorSequenceKeypoint.new(0.35, rgb(0, 140, 255)),
+        ColorSequenceKeypoint.new(0.5, rgb(190, 240, 255)),
+        ColorSequenceKeypoint.new(0.65, rgb(0, 140, 255)),
+        ColorSequenceKeypoint.new(1, rgb(0, 60, 200)),
+    })
+    grad.Parent = mainStroke
+
+    RS.RenderStepped:Connect(function(dt)
+        grad.Rotation = (grad.Rotation + dt * 150) % 360
+    end)
+
+    ---------------- السحب من الزاوية اليمنى السفلى ----------------
+    rB:Destroy()
+
+    local grip = Instance.new("TextButton")
+    grip.Name = "ResizeGrip"
+    grip.AnchorPoint = Vector2.new(1, 1)
+    grip.Position = UDim2.new(1, 4, 1, 4)
+    grip.Size = UDim2.new(0, 30, 0, 30)
+    grip.BackgroundColor3 = rgb(0, 120, 255)
+    grip.Text = "◢"
+    grip.TextSize = 18
+    grip.TextColor3 = WHITE
+    grip.AutoButtonColor = false
+    grip.ZIndex = 40
+    grip.Parent = mF
+    mkCr(grip, 8)
+
+    local active, startPos, startSize = nil, nil, nil
+
+    grip.InputBegan:Connect(function(ip)
+        if ip.UserInputType == Enum.UserInputType.MouseButton1 or ip.UserInputType == Enum.UserInputType.Touch then
+            active = ip
+            startPos = ip.Position
+            startSize = mF.AbsoluteSize
+            mF.Draggable = false -- حتى لا تتحرك الواجهة أثناء التكبير
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(ip)
+        if not active then return end
+        local mouse = active.UserInputType == Enum.UserInputType.MouseButton1
+            and ip.UserInputType == Enum.UserInputType.MouseMovement
+        if mouse or ip == active then
+            local d = ip.Position - startPos
+            mF.Size = UDim2.new(0, math.max(320, startSize.X + d.X), 0, math.max(260, startSize.Y + d.Y))
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(ip)
+        if active and (ip == active or ip.UserInputType == Enum.UserInputType.MouseButton1) then
+            active = nil
+            mF.Draggable = true
+        end
+    end)
+end)()
